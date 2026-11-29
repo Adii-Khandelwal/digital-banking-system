@@ -1,3 +1,7 @@
 spring:
   application:
     name: fraud-detection-service
+
+account:
+  service:
+    url: http://localhost:8081
