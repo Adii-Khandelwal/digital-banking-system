@@ -37,6 +37,8 @@ public class TransactionService {
 
 
     private static final long STUCK_AFTER_SECONDS = 90;
+    private static final long EXPIRED_CODE_AFTER_MINUTES = 6;
+    private static final String OTP_KEY = "verification:otp:";
     private static final String TRANSACTION_INITIATED_TOPIC = "transaction.initiated";
     private static final String TRANSACTION_COMPLETED_TOPIC = "transaction.completed";
     private static final String TRANSACTION_REFUNDED_TOPIC = "transaction.refunded";
@@ -79,6 +81,7 @@ log.info("SAGA Start - Transfer : {} -> {} amount: {}" ,
         transaction.setAmount(request.getAmount());
         transaction.setType(TransactionType.TRANSFER);
         transaction.setStatus(TransactionStatus.PROCESSING);
+        transaction.setDescription(request.getDescription());
         transaction.setReferenceNumber(UUID.randomUUID().toString());
 
         Transaction savedTransaction = transactionRepository.save(transaction);
@@ -114,25 +117,45 @@ public List<TransactionResponse> getTransactionHistory(String accountNumber) {
 }
 
 /*
-    Safety net: if the fraud check never answers (service down, error), a PROCESSING transfer would hold the sender's
-    money forever. After STUCK_AFTER_SECONDS it is refunded. A late result is ignored because processCleanResult and
-    the verification consumer only act on PROCESSING.
+    Safety net. Every status change goes through transactionRepository.transition (one guarded UPDATE), so only one
+    caller can move a transfer out of a state; the loser of a race does nothing.
+    - PROCESSING for 90s: the safety check never answered. Cancel and refund.
+    - PENDING_VERIFICATION for 6 min: the code expired and nobody entered it. Cancel and refund.
+    - FLAGGED without a reason: a refund started but did not finish. Run it again (the credit is idempotent).
      */
     @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 30_000)
-    public void refundStuckTransfers() {
-        var cutoff = LocalDateTime.now().minusSeconds(STUCK_AFTER_SECONDS);
-        for (Transaction t : transactionRepository.findByStatusAndCreatedAtBefore(TransactionStatus.PROCESSING, cutoff)) {
-            try {
-                log.warn("Transfer {} stuck in PROCESSING - refunding the sender", t.getId());
-                compensateTransaction(t, "The safety check did not finish in time. ");
-            } catch (Exception e) {
-                log.error("Could not refund stuck transfer {}", t.getId(), e);
+    public void rescueTransfers() {
+        var now = LocalDateTime.now();
+        for (Transaction t : transactionRepository.findByStatusAndCreatedAtBefore(TransactionStatus.PROCESSING, now.minusSeconds(STUCK_AFTER_SECONDS))) {
+            if (transactionRepository.transition(t.getId(), TransactionStatus.PROCESSING, TransactionStatus.FLAGGED) == 1) {
+                log.warn("Transfer {} stuck in PROCESSING - cancelling and refunding", t.getId());
+                refundQuietly(t.getId(), "The safety check did not finish in time. The transfer was cancelled and the money returned.");
             }
+        }
+        for (Transaction t : transactionRepository.findByStatusAndCreatedAtBefore(TransactionStatus.PENDING_VERIFICATION, now.minusMinutes(EXPIRED_CODE_AFTER_MINUTES))) {
+            if (transactionRepository.transition(t.getId(), TransactionStatus.PENDING_VERIFICATION, TransactionStatus.FLAGGED) == 1) {
+                log.warn("Transfer {} waited too long for a code - cancelling and refunding", t.getId());
+                redisTemplate.delete(OTP_KEY + t.getId());
+                refundQuietly(t.getId(), "The code was not entered in time. The transfer was cancelled and the money returned.");
+            }
+        }
+        for (Transaction t : transactionRepository.findByStatusAndFailureReasonIsNullAndCreatedAtBefore(TransactionStatus.FLAGGED, now.minusSeconds(60))) {
+            log.warn("Transfer {} was cancelled but its refund did not finish - retrying", t.getId());
+            refundQuietly(t.getId(), "The transfer was cancelled and the money returned.");
+        }
+    }
+
+    private void refundQuietly(String transactionId, String reason) {
+        try {
+            refund(transactionId, reason);
+        } catch (Exception e) {
+            // the status is FLAGGED with no reason, so rescueTransfers tries again
+            log.error("Refund of transfer {} failed, will retry", transactionId, e);
         }
     }
 
 public java.util.Optional<String> findOtp(String transactionId) {
-    return java.util.Optional.ofNullable((String) redisTemplate.opsForValue().get("verification:otp:" + transactionId));
+    return java.util.Optional.ofNullable((String) redisTemplate.opsForValue().get(OTP_KEY + transactionId));
 }
 
 public TransactionResponse verifyOTP(String transactionId, String otp) {
@@ -145,43 +168,46 @@ public TransactionResponse verifyOTP(String transactionId, String otp) {
         throw new ResponseStatusException(HttpStatus.CONFLICT, "Transaction is not awaiting verification");
     }
 
-    String otpKey = "verification:otp:" + transactionId;
+    String otpKey = OTP_KEY + transactionId;
     String storedOtp = (String) redisTemplate.opsForValue().get(otpKey);
 
-    if(storedOtp == null) {
-        // otp is expired
+    if (storedOtp == null) {
+        // the code expired
         log.warn("Otp expired for transactionId: {}", transactionId);
-        compensateTransaction(transaction, "OTP expired - transaction cancelled and amount refunded");
-        return mapToResponse(transaction);
-    }
-
-    if(!storedOtp.equals(otp)){
+        claim(transactionId, TransactionStatus.FLAGGED);
+        refund(transactionId, "The code expired. The transfer was cancelled and the money returned.");
+    } else if (!storedOtp.equals(otp)) {
         log.warn("Wrong OTP - blocking account and refunding: transactionId: {}", transactionId);
+        claim(transactionId, TransactionStatus.FLAGGED);
         redisTemplate.delete(otpKey);
-        blockAccountAndCompensate(transaction,"Wrong OTP entered - transaction cancelled" + " account blocked for security");
-        return mapToResponse(transaction);
+        blockAccountAndRefund(transaction, "Wrong code entered. The transfer was cancelled, the money returned and the account blocked for security.");
+    } else {
+        log.info("Otp verified - completing transaction: {}", transactionId);
+        claim(transactionId, TransactionStatus.COMPLETED);
+        redisTemplate.delete(otpKey);
+        completeTransaction(transactionId);
     }
-
-    // otp correct
-    log.info("Otp verified - completing transaction: {}", transactionId);
-    redisTemplate.delete(otpKey);
-    completeTransaction(transaction);
-    return mapToResponse(transaction);
-
+    return mapToResponse(transactionRepository.findById(transactionId).orElseThrow());
 }
 
-private void compensateTransaction(Transaction transaction, String reason) {
-        log.warn("SAGA Compensation - refunding: {}, amount: {}",transaction.getSenderAccountNumber(),
-                transaction.getAmount());
+/** Moves PENDING_VERIFICATION to `to` for exactly one caller; anyone else (a double click, the rescue job) gets 409. */
+private void claim(String transactionId, TransactionStatus to) {
+    if (transactionRepository.transition(transactionId, TransactionStatus.PENDING_VERIFICATION, to) != 1) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Transaction is not awaiting verification");
+    }
+}
 
-        // credit money back to sender synchronously
-    accountServiceClient.creditBalance(
-            transaction.getSenderAccountNumber(),
-            transaction.getAmount());
+/*
+    The caller has already moved the status to FLAGGED. Credit the sender once (idempotent, keyed by the transfer) and
+    record why. If the credit fails the reason stays empty and rescueTransfers retries.
+     */
+private void refund(String transactionId, String reason) {
+    Transaction transaction = transactionRepository.findById(transactionId).orElseThrow();
+    log.warn("SAGA Compensation - refunding: {}, amount: {}", transaction.getSenderAccountNumber(), transaction.getAmount());
 
-    transaction.setStatus(TransactionStatus.FLAGGED);
-    transaction.setFailureReason(reason + "SAGA compensation executed - amount credited back at " + LocalDateTime.now());
+    accountServiceClient.creditOnce(transaction.getSenderAccountNumber(), transaction.getAmount(), "refund:" + transactionId);
 
+    transaction.setFailureReason(reason);
     transactionRepository.save(transaction);
 
     // publish refund event - Notification service will alert user
@@ -190,12 +216,12 @@ private void compensateTransaction(Transaction transaction, String reason) {
     refundEvent.put("senderAccountNumber", transaction.getSenderAccountNumber());
     refundEvent.put("amount", transaction.getAmount());
     refundEvent.put("reason", reason);
-    kafkaTemplate.send(TRANSACTION_REFUNDED_TOPIC,transaction.getId(), refundEvent);
+    kafkaTemplate.send(TRANSACTION_REFUNDED_TOPIC, transaction.getId(), refundEvent);
 
-    log.info("SAGA compensation completed : {}, refunded to : {}", transaction.getAmount(),transaction.getSenderAccountNumber());
+    log.info("SAGA compensation completed : {}, refunded to : {}", transaction.getAmount(), transaction.getSenderAccountNumber());
 }
 
-private void blockAccountAndCompensate(Transaction transaction, String reason)
+private void blockAccountAndRefund(Transaction transaction, String reason)
 {
     // publish fraud.detected - account service will block account
     Map<String, Object> fraudEvent = new HashMap<>();
@@ -208,13 +234,14 @@ private void blockAccountAndCompensate(Transaction transaction, String reason)
     log.warn("fraud.detected published - account {} will be blocked, please contact the bank",  transaction.getSenderAccountNumber());
 
     // SAGA Compensation - refund sender
-    compensateTransaction(transaction,reason);
+    refund(transaction.getId(), reason);
 }
 
-private void completeTransaction(Transaction transaction) {
-        transaction.setStatus(TransactionStatus.COMPLETED);
-        transaction.setCompletedAt(LocalDateTime.now());
-        transactionRepository.save(transaction);
+/** The caller has already moved the status to COMPLETED: stamp the time and tell the other services. */
+private void completeTransaction(String transactionId) {
+    Transaction transaction = transactionRepository.findById(transactionId).orElseThrow();
+    transaction.setCompletedAt(LocalDateTime.now());
+    transactionRepository.save(transaction);
 
     TransactionCompletedEvent completedEvent = new TransactionCompletedEvent();
     completedEvent.setTransactionId(transaction.getId());
@@ -226,24 +253,18 @@ private void completeTransaction(Transaction transaction) {
     kafkaTemplate.send(TRANSACTION_COMPLETED_TOPIC,transaction.getId(), completedEvent);
 
     log.info("SAGA Complete - Transaction {} completed", transaction.getId());
-
-
 }
 
 public void processCleanResult(String transactionId) {
-
-    Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(
-            () -> new RuntimeException("Transaction not found with id: " + transactionId));
-
-    //add idempotency
-    if(transaction.getStatus()!= TransactionStatus.PROCESSING)
-    {
+    if (!transactionRepository.existsById(transactionId)) {
+        throw new RuntimeException("Transaction not found with id: " + transactionId);
+    }
+    // only one caller can move PROCESSING onwards; a late result after the rescue job finds it already FLAGGED
+    if (transactionRepository.transition(transactionId, TransactionStatus.PROCESSING, TransactionStatus.COMPLETED) != 1) {
         log.warn("Transaction {} not processing - skipping", transactionId);
         return;
     }
-
-    completeTransaction(transaction);
-
+    completeTransaction(transactionId);
 }
 
 private TransactionResponse mapToResponse(Transaction savedTransaction) {

@@ -1,6 +1,5 @@
 package com.banking.transactionservice.service;
 
-import com.banking.transactionservice.entity.Transaction;
 import com.banking.transactionservice.entity.TransactionStatus;
 import com.banking.transactionservice.repository.TransactionRepository;
 import lombok.AllArgsConstructor;
@@ -45,25 +44,21 @@ public class TransactionEventConsumer {
 
                 log.info("Verification Required - transactionId: {}, accountNumber: {}, reason: {}", transactionId, accountNumber, reason);
 
-            Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(
-                    ()-> new RuntimeException("Transaction not found with id: " + transactionId)
-            );
-
-            //now adding idempotency check - that too only if payment is processing
-
-            if(transaction.getStatus()!= TransactionStatus.PROCESSING)
-            {
-                log.warn("Transaction {} not processing - skipping", transactionId);
-                return;
+            if (!transactionRepository.existsById(transactionId)) {
+                throw new RuntimeException("Transaction not found with id: " + transactionId);
             }
+
             // generate 6 digit otp
-                String otp = String.format("%06d", new SecureRandom().nextInt(1_000_000));
+            String otp = String.format("%06d", new SecureRandom().nextInt(1_000_000));
             // store otp in redis - expires in 5 min
             String otpKey = "verification:otp:" + transactionId;
             redisTemplate.opsForValue().set(otpKey,otp,OTP_EXPIRY_MIN, TimeUnit.MINUTES);
-            // update status
-            transaction.setStatus(TransactionStatus.PENDING_VERIFICATION);
-            transactionRepository.save(transaction);
+            // only one caller can move PROCESSING onwards (the rescue job may have cancelled it already)
+            if (transactionRepository.transition(transactionId, TransactionStatus.PROCESSING, TransactionStatus.PENDING_VERIFICATION) != 1) {
+                redisTemplate.delete(otpKey);
+                log.warn("Transaction {} not processing - skipping", transactionId);
+                return;
+            }
 
             log.info("OTP generated for transaction: {}, expires in {} minutes", transactionId, OTP_EXPIRY_MIN);
 
