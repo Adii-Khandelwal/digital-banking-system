@@ -1,0 +1,31 @@
+/* Sized from the real statement: header 37px, rows 77px on a laptop and 81px stacked on a phone. */
+.ledger {
+  margin-top: 4px;
+}
+.head {
+  height: 37px;
+  border-bottom: 1px solid var(--text);
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  height: 77px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.left {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 719px) {
+  .head {
+    display: none;
+  }
+  .ledger {
+    border-top: 1px solid var(--text);
+  }
+  .row {
+    height: 81px;
+  }
+}

@@ -1,0 +1,90 @@
+.home {
+  display: grid;
+  gap: 40px;
+  align-content: start;
+  grid-template-areas: "head" "form" "rules";
+}
+
+.head {
+  grid-area: head;
+}
+
+.head h1 {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+}
+
+.head :global(.page-lead) {
+  margin-top: 12px;
+  max-width: 30em;
+}
+
+.form {
+  grid-area: form;
+  align-self: start;
+}
+
+.resume {
+  margin: 0 0 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.resume {
+  line-height: 1.45;
+}
+
+.resume :global(.mono) {
+  white-space: nowrap;
+}
+
+.resume a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  display: inline-block;
+  padding-block: 10px;
+}
+
+.form :global(.tabs) {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+
+.form :global(.tabs button) {
+  margin-bottom: -1px;
+}
+
+.rules {
+  grid-area: rules;
+  max-width: 34em;
+  border-top: 1px solid var(--text);
+  padding-top: 16px;
+}
+
+.rules h2 {
+  font-size: 1.0625rem;
+}
+
+.rules p {
+  margin-top: 8px;
+}
+
+.rules ul {
+  margin: 8px 0 0;
+  padding-left: 1.1em;
+}
+
+.rules li + li {
+  margin-top: 4px;
+}
+
+@media (min-width: 960px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+    grid-template-areas: "head form" "rules form";
+    grid-template-rows: auto 1fr;
+    column-gap: 80px;
+    row-gap: 40px;
+    padding-top: 56px;
+  }
+}

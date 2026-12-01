@@ -1,0 +1,25 @@
+.nf {
+  padding-top: 56px;
+}
+
+.links {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--text);
+}
+
+.links li {
+  border-bottom: 1px solid var(--line);
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 500;
+}
+
+.links a:focus-visible {
+  outline-offset: -2px;
+}

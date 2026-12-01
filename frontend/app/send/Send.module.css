@@ -1,0 +1,103 @@
+/* Where the money comes from: plain facts above the form, so the balance is in view while you type. */
+.from {
+  margin: 20px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--line);
+}
+
+.from dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.from dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.digits {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.sum {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+}
+
+.sum b {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.heads-up {
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+.heads-up strong {
+  font-weight: 600;
+}
+
+.review h2 {
+  font-size: 1.25rem;
+}
+
+.review h2:focus {
+  outline: none;
+}
+
+.big {
+  margin-top: 10px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(2rem, 7.4vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+}
+
+.review .facts {
+  margin-top: 14px;
+  border-top: 1px solid var(--text);
+}
+
+.after {
+  margin-top: 16px;
+  max-width: 34em;
+}
+
+.after.warn {
+  font-weight: 500;
+}
+
+.tail {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.alert:focus {
+  outline: none;
+}
+
+@media (max-width: 480px) {
+  .cta-full {
+    width: 100%;
+  }
+}

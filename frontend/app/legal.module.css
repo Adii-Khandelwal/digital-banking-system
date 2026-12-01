@@ -1,0 +1,61 @@
+.doc {
+  max-width: 860px;
+}
+
+.doc h1 {
+  font-size: clamp(1.5rem, 3.2vw, 1.875rem);
+}
+
+.summary {
+  margin: 16px 0 0;
+  max-width: 34em;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.sec {
+  display: grid;
+  gap: 8px 40px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.summary + .sec {
+  margin-top: 40px;
+  border-top-color: var(--text);
+}
+
+.sec h2 {
+  font-size: 1rem;
+}
+
+.body {
+  max-width: 36em;
+}
+
+.body p + p,
+.body p + ul,
+.body ul + p {
+  margin-top: 10px;
+}
+
+.body ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.body li + li {
+  margin-top: 6px;
+}
+
+.body code {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.875em;
+}
+
+@media (min-width: 760px) {
+  .sec {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+}

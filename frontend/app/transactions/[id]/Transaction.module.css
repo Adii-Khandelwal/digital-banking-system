@@ -1,0 +1,164 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: -10px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    color: var(--text);
+  }
+}
+
+.dir {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.dir .acct {
+  color: var(--text);
+  font-weight: 500;
+}
+
+h1.amount {
+  margin-top: 2px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(2rem, 7.4vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+}
+
+/* A transfer that did not stand shows its amount struck through, so nothing reads as money that moved. */
+h1.amount.void {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+.when {
+  color: var(--muted);
+}
+
+.lead {
+  margin-top: 10px;
+  max-width: 34em;
+  font-size: 1.0625rem;
+}
+
+.sub {
+  margin-top: 8px;
+  max-width: 34em;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 44px;
+  font-size: inherit;
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The one place the page asks for something: a plain box with a firmer edge, no tint. */
+.verify {
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.verify h2 {
+  font-size: 1.125rem;
+}
+
+.verify .hint {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.codeRow {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.count {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.once {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+.once strong {
+  font-weight: 600;
+}
+
+.verify .actions {
+  margin-top: 14px;
+}
+
+.error {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--attention);
+}
+
+.error::before {
+  content: "Check: ";
+  font-weight: 700;
+}
+
+.steps {
+  margin-top: 14px;
+}
+
+.fail {
+  margin-top: 20px;
+}
+
+@media (max-width: 480px) {
+  .verify {
+    padding: 16px;
+  }
+  .verify .actions > :first-child {
+    width: 100%;
+  }
+}

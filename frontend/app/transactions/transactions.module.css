@@ -1,0 +1,89 @@
+.n {
+  margin-left: 6px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.count {
+  margin-top: 16px;
+  min-height: 1.3em;
+}
+
+/* Month headings sit inside the one table, so the columns stay aligned across months. */
+.statement :global(.ledger-table) tbody tr.month th {
+  padding: 28px 0 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.monthline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.monthline span {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.statement :global(.ledger-table) tbody tr.month {
+  display: table-row;
+}
+
+@media (min-width: 720px) {
+  .statement :global(.ledger-table) tbody tr.month th {
+    position: sticky;
+    top: 60px;
+    z-index: 1;
+  }
+}
+
+@media (min-width: 1000px) {
+  .statement :global(.ledger-table) tbody tr.month th {
+    top: 0;
+  }
+}
+
+@media (max-width: 719px) {
+  .statement :global(.ledger-table) tbody tr.month {
+    display: block;
+    padding: 0;
+    border-bottom: 0;
+  }
+  .statement :global(.ledger-table) tbody tr.month th {
+    display: block;
+    text-align: left;
+  }
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 16px;
+}
+
+.state {
+  margin-top: 4px;
+  padding: 24px 0 8px;
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--line);
+}
+
+.state p {
+  color: var(--muted);
+  max-width: 34em;
+}
+
+.state .actions {
+  margin: 12px 0 16px;
+}

@@ -1,0 +1,56 @@
+.otp {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 8px repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 24.5rem;
+}
+
+/* The gap between the two halves is a grid track, so the boxes stay equal at any width. */
+.cell:nth-child(4) {
+  grid-column-start: 5;
+}
+
+.cell {
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  text-align: center;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  caret-color: transparent;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.cell[data-filled] {
+  border-color: var(--text);
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 0;
+  border-color: var(--brand);
+}
+
+.cell[aria-invalid="true"] {
+  border-width: 2px;
+  border-color: var(--attention);
+}
+
+.cell:disabled {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    transition: none;
+  }
+}
