@@ -36,6 +36,7 @@ public class TransactionService {
 
 
 
+    private static final long STUCK_AFTER_SECONDS = 90;
     private static final String TRANSACTION_INITIATED_TOPIC = "transaction.initiated";
     private static final String TRANSACTION_COMPLETED_TOPIC = "transaction.completed";
     private static final String TRANSACTION_REFUNDED_TOPIC = "transaction.refunded";
@@ -106,10 +107,32 @@ public TransactionResponse getTransaction(String transactionId) {
 }
 
 public List<TransactionResponse> getTransactionHistory(String accountNumber) {
-        return transactionRepository.findBySenderAccountNumberOrderByCreatedAtDesc(accountNumber)
+        return transactionRepository.findBySenderAccountNumberOrReceiverAccountNumberOrderByCreatedAtDesc(accountNumber, accountNumber)
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+}
+
+/*
+    Safety net: if the fraud check never answers (service down, error), a PROCESSING transfer would hold the sender's
+    money forever. After STUCK_AFTER_SECONDS it is refunded. A late result is ignored because processCleanResult and
+    the verification consumer only act on PROCESSING.
+     */
+    @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 30_000)
+    public void refundStuckTransfers() {
+        var cutoff = LocalDateTime.now().minusSeconds(STUCK_AFTER_SECONDS);
+        for (Transaction t : transactionRepository.findByStatusAndCreatedAtBefore(TransactionStatus.PROCESSING, cutoff)) {
+            try {
+                log.warn("Transfer {} stuck in PROCESSING - refunding the sender", t.getId());
+                compensateTransaction(t, "The safety check did not finish in time. ");
+            } catch (Exception e) {
+                log.error("Could not refund stuck transfer {}", t.getId(), e);
+            }
+        }
+    }
+
+public java.util.Optional<String> findOtp(String transactionId) {
+    return java.util.Optional.ofNullable((String) redisTemplate.opsForValue().get("verification:otp:" + transactionId));
 }
 
 public TransactionResponse verifyOTP(String transactionId, String otp) {

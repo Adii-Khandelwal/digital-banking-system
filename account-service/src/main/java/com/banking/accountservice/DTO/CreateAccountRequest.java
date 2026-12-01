@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 public class CreateAccountRequest {
 
     @NotBlank(message = "Account holder name is required")
-    private String AccountHolderName;
+    private String accountHolderName;
 
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")

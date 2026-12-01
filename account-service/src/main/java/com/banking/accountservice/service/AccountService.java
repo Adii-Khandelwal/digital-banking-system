@@ -61,7 +61,7 @@ public class AccountService {
          */
     public AccountResponse getAccount(String accountNumber) {
         Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found for accountNumber:" + accountNumber));
         return mapToResponse(account);
     }
     /*
@@ -70,10 +70,10 @@ public class AccountService {
     @return
      */
 
-    public AccountResponse getBalance(String accountNumber) {
+    public BigDecimal getBalance(String accountNumber) {
         Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
-        return mapToResponse(account);
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found for accountNumber:" + accountNumber));
+        return account.getBalance();
     }
     /*
     Block account - called by fraud detection service via kafka
@@ -82,7 +82,7 @@ public class AccountService {
     public void blockAccount(String accountNumber) {
     log.info("Blocking account for :{}", accountNumber);
     Account account = accountRepository.findByAccountNumber(accountNumber)
-            .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found for accountNumber:" + accountNumber));
     account.setStatus(AccountStatus.BLOCKED);
     accountRepository.save(account);
     log.info("Account blocked for :{}", accountNumber);
@@ -95,7 +95,7 @@ public class AccountService {
          */
     public void deductBalance(String accountNumber,BigDecimal balance) {
         Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found for accountNumber:" + accountNumber));
         if(account.getStatus() != AccountStatus.ACTIVE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "account status not active for accountNumber:" + accountNumber);
         }
@@ -119,7 +119,7 @@ public class AccountService {
         log.info("Credit {} to account: {}",amount, accountNumber);
 
         Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found for accountNumber:" + accountNumber));
 
         account.setBalance(account.getBalance().add(amount));
         accountRepository.save(account);

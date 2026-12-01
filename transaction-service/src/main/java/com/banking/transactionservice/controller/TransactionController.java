@@ -6,6 +6,7 @@ import com.banking.transactionservice.service.TransactionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,10 @@ import java.util.List;
 public class TransactionController {
 
     private final TransactionService transactionService;
+
+    // Development aid only: the OTP normally reaches the user through notification-service.
+    @Value("${app.dev-expose-otp:false}")
+    private boolean devExposeOtp;
 
     @PostMapping
     public ResponseEntity<TransactionResponse> transfer(
@@ -36,6 +41,16 @@ public class TransactionController {
     public ResponseEntity<List<TransactionResponse>> getTransactionHistory(
             @PathVariable String accountNumber){
         return ResponseEntity.ok(transactionService.getTransactionHistory(accountNumber));
+    }
+
+    @GetMapping("/{transactionId}/dev-otp")
+    public ResponseEntity<String> devOtp(@PathVariable String transactionId) {
+        if (!devExposeOtp) {
+            return ResponseEntity.notFound().build();
+        }
+        return transactionService.findOtp(transactionId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/{transactionId}/verify")

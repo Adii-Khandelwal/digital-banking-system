@@ -21,7 +21,7 @@ public class AccountResponse {
 
     private String accountNumber;
 
-    private String AccountHolderName;
+    private String accountHolderName;
 
     private String email;
 
