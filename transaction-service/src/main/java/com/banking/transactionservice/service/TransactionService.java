@@ -190,7 +190,7 @@ private void completeTransaction(Transaction transaction) {
 
 }
 
-private void processCleanResult(String transactionId) {
+public void processCleanResult(String transactionId) {
 
     Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(
             () -> new RuntimeException("Transaction not found with id: " + transactionId));
@@ -202,7 +202,7 @@ private void processCleanResult(String transactionId) {
         return;
     }
 
-    compensateTransaction(transaction, "Complete transaction");
+    completeTransaction(transaction);
 
 }
 
