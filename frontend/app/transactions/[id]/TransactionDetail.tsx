@@ -84,7 +84,7 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
 }
 
 /** One precise sentence for this status, from the point of view of whoever is reading. */
-function statusSentence(tx: Transaction, mine: boolean): string {
+function statusSentence(tx: Transaction, mine: boolean, blocked: boolean): string {
   const money = formatMoney(tx.amount);
   const to = groupAccount(tx.receiverAccountNumber);
   const at = tx.completedAt ? ` at ${formatDateTime(tx.completedAt)}` : "";
@@ -97,7 +97,7 @@ function statusSentence(tx: Transaction, mine: boolean): string {
     case "COMPLETED":
       return mine ? `${money} left your balance and reached ${to}${at}.` : `${money} was added to your balance${at}.`;
     case "FLAGGED":
-      return mine ? `Cancelled. ${money} went back to your balance and your account is blocked until you contact the bank.` : "Cancelled and refunded to the sender. Nothing was added to your balance.";
+      return mine ? `Cancelled. ${money} went back to your balance.${blocked ? " Your account is blocked until you contact the bank." : ""}` : "Cancelled and refunded to the sender. Nothing was added to your balance.";
     case "FAILED":
       return mine ? "This transfer did not go through. Check your balance before you try again." : "This transfer did not go through. Nothing was added to your balance.";
     default:
@@ -235,7 +235,7 @@ function Body({ id, account }: { id: string; account: Account }) {
         <span className={s.when}>{when}</span>
       </div>
       <p className={s.lead} aria-live="polite">
-        {statusSentence(tx, mine)}
+        {statusSentence(tx, mine, account.status === "BLOCKED")}
       </p>
       {failed && (
         <p className={s.sub} role="status">

@@ -104,9 +104,21 @@ function AddMoney({ account }: { account: Account }) {
     const p = payments.find((x) => x.id === waitingFor);
     if (p?.status === "COMPLETED") {
       setPhase({ name: "done", amount: p.amount });
+      setAwaitingCredit(true);
       void refresh();
     } else if (p?.status === "FAILED") setPhase({ name: "failed" });
   }, [waitingFor, payments, refresh]);
+
+  // The payment is marked first and the money lands in the balance a moment later: keep reading the balance until it moves.
+  const [awaitingCredit, setAwaitingCredit] = useState(false);
+  const balanceAtStart = useRef(account.balance);
+  useEffect(() => {
+    if (phase.name === "confirming") balanceAtStart.current = account.balance;
+  }, [phase.name, account.balance]);
+  useEffect(() => {
+    if (awaitingCredit && account.balance !== balanceAtStart.current) setAwaitingCredit(false);
+  }, [awaitingCredit, account.balance]);
+  usePoll(refresh, awaitingCredit, 2000, 30_000);
 
   // Be honest when the bank is slow, and when polling has stopped.
   useEffect(() => {

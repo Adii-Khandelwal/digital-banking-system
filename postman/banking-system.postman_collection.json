@@ -171,9 +171,9 @@
             "method": "PUT",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/accounts/{{accountA}}/block",
+              "raw": "http://localhost:8081/api/v1/accounts/{{accountA}}/block",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
               "path": [
                 "api",
@@ -181,8 +181,11 @@
                 "accounts",
                 "{{accountA}}",
                 "block"
-              ]
-            }
+              ],
+              "protocol": "http",
+              "port": "8081"
+            },
+            "description": "Internal endpoint: the gateway does not forward PUT requests to accounts, so this calls the account service directly (port 8081)."
           }
         },
         {
@@ -191,9 +194,9 @@
             "method": "PUT",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/accounts/{{accountA}}/deduct?amount=100",
+              "raw": "http://localhost:8081/api/v1/accounts/{{accountA}}/deduct?amount=100",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
               "path": [
                 "api",
@@ -207,9 +210,11 @@
                   "key": "amount",
                   "value": "100"
                 }
-              ]
+              ],
+              "protocol": "http",
+              "port": "8081"
             },
-            "description": "Used internally by transaction-service."
+            "description": "Internal endpoint: the gateway does not forward PUT requests to accounts, so this calls the account service directly (port 8081)."
           }
         },
         {
@@ -218,9 +223,9 @@
             "method": "PUT",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/accounts/{{accountA}}/credit?amount=100",
+              "raw": "http://localhost:8081/api/v1/accounts/{{accountA}}/credit?amount=100",
               "host": [
-                "{{baseUrl}}"
+                "localhost"
               ],
               "path": [
                 "api",
@@ -234,9 +239,11 @@
                   "key": "amount",
                   "value": "100"
                 }
-              ]
+              ],
+              "protocol": "http",
+              "port": "8081"
             },
-            "description": "Used internally for compensation."
+            "description": "Internal endpoint: the gateway does not forward PUT requests to accounts, so this calls the account service directly (port 8081)."
           }
         }
       ]

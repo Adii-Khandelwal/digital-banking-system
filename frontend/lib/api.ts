@@ -42,7 +42,15 @@ export const api = {
   getTransaction: (id: string) => request<Transaction>(`/api/v1/transactions/${enc(id)}`),
   getTransactions: (n: string) => request<Transaction[]>(`/api/v1/transactions/account/${enc(n)}`),
   verifyOtp: (id: string, otp: string) => request<Transaction>(`/api/v1/transactions/${enc(id)}/verify?otp=${enc(otp)}`, { method: "POST" }),
-  devOtp: (id: string) => request<string>(`/api/v1/transactions/${enc(id)}/dev-otp`).catch(() => null),
+  devOtp: async (id: string): Promise<string | null> => {
+    // plain text, and a code can start with 0: never parse it as JSON
+    try {
+      const res = await fetch(`/api/v1/transactions/${enc(id)}/dev-otp`, { cache: "no-store" });
+      return res.ok ? (await res.text()).trim() : null;
+    } catch {
+      return null;
+    }
+  },
   createOrder: (b: { accountNumber: string; amount: number; description: string }) =>
     request<PaymentOrder>("/api/v1/payments/create-order", { method: "POST", body: JSON.stringify(b) }),
   getPayments: (n: string) => request<Payment[]>(`/api/v1/payments/account/${enc(n)}`),
