@@ -20,6 +20,7 @@ public class TransactionController {
 
     private final TransactionService transactionService;
 
+    @PostMapping
     public ResponseEntity<TransactionResponse> transfer(
             @Valid @RequestBody TransferRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(transactionService.transfer(request));

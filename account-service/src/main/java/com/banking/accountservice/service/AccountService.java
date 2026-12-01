@@ -5,10 +5,15 @@ import com.banking.accountservice.DTO.CreateAccountRequest;
 import com.banking.accountservice.entity.Account;
 import com.banking.accountservice.entity.AccountStatus;
 import com.banking.accountservice.entity.AccountType;
+import com.banking.accountservice.entity.ProcessedEvent;
 import com.banking.accountservice.repository.AccountRepository;
+import com.banking.accountservice.repository.ProcessedEventRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
@@ -20,13 +25,14 @@ import java.security.SecureRandom;
 
 public class AccountService {
     private final AccountRepository accountRepository;
+    private final ProcessedEventRepository processedEventRepository;
     private static SecureRandom secureRandom = new SecureRandom();
 
     public AccountResponse createAccount(CreateAccountRequest request) {
         log.info("Creating account for :{}", request.getEmail());
 
         if(accountRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("account already exists for email:" + request.getEmail());
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "account already exists for email:" + request.getEmail());
         }
 
         Account account = new Account();
@@ -91,11 +97,11 @@ public class AccountService {
         Account account = accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
         if(account.getStatus() != AccountStatus.ACTIVE) {
-            throw new RuntimeException("account status not active for accountNumber:" + accountNumber);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "account status not active for accountNumber:" + accountNumber);
         }
 
         if(account.getBalance().compareTo(balance) <= 0) {
-            throw new RuntimeException("Insufficient funds for account:" + accountNumber);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient funds for account:" + accountNumber);
         }
 
         account.setBalance(account.getBalance().subtract(balance));
@@ -105,7 +111,7 @@ public class AccountService {
     }
     /*
     Credit balance
-    called by Transaction Service via Kafsa
+    called by Transaction Service via Kafka
     @param accountNumber
     @param amount
      */
@@ -120,6 +126,19 @@ public class AccountService {
 
         log.info("Balance credited. New Balance :{}", account.getBalance());
 
+    }
+
+    /*
+    Credit once per event id (transactionId / paymentId); a Kafka redelivery is skipped.
+     */
+    @Transactional
+    public void creditBalanceOnce(String eventId, String accountNumber, BigDecimal amount) {
+        if (processedEventRepository.existsById(eventId)) {
+            log.warn("Event {} already applied - skipping credit", eventId);
+            return;
+        }
+        creditBalance(accountNumber, amount);
+        processedEventRepository.save(new ProcessedEvent(eventId));
     }
 
     //generate 12-digit account number

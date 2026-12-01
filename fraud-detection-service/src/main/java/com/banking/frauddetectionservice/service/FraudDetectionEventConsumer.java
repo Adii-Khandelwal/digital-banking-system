@@ -17,12 +17,12 @@ public class FraudDetectionEventConsumer {
 
     /**
      * Listens to transaction.initiated topic
-     * every transaction goes through fraud chceck before completing
+     * every transaction goes through fraud check before completing
      * @param payload
      */
 
     @KafkaListener(topics = "transaction.initiated", groupId = "fraud-detection-group")
-    public void ConsumerTransactionInitiated(
+    public void consumeTransactionInitiated(
             @Payload Map<String,Object> payload
     )
     {

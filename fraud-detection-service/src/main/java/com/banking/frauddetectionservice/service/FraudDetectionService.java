@@ -52,8 +52,8 @@ public class FraudDetectionService {
 
         if(result.isFraud())
         {
-            log.info("Suspicious activity detected - account: {}" + "reason: {} " +
-                    "- requesting OTP verification",accountNumber,result.getReason());
+            log.info("Suspicious activity detected - account: {}, reason: {} - requesting OTP verification",
+                    accountNumber, result.getReason());
 
             Map<String, Object> verificationEvent = new HashMap<>();
             verificationEvent.put("transactionId", transactionId);
@@ -85,15 +85,13 @@ public class FraudDetectionService {
         // Pattern 1: Velocity Check
         if(isVelocityExceeded(accountNumber)){
             return new FraudCheckResult(
-                    true, "Too many transactions in 60 seconds "+
-                    " - Velocity limit exceeded");
+                    true, "Too many transactions in 60 seconds - velocity limit exceeded");
         }
 
         // Pattern 2: Amount check
         if (isAmountSuspicious (accountNumber, amount)){
             return new FraudCheckResult(
-                    true, "Unusual transaction amount "+
-                    " - exceeds 3x your average");
+                    true, "Unusual transaction amount - exceeds " + suspiciousAmountMultiplier + "x your average");
         }
 
         // Pattern 3: Balance Check
@@ -101,14 +99,14 @@ public class FraudDetectionService {
                 && isBalanceCheckFailed (senderBalance, amount)){
             return new FraudCheckResult(
                     true,
-                    "Transaction exceed 90% of account balance");
+                    "Transaction exceeds " + (int) (maxBalancePercentage * 100) + "% of account balance");
         }
 
         return new FraudCheckResult(false, null);
     }
 
     private boolean isVelocityExceeded(String accountNumber){
-        String key = "fraud:velocity"+accountNumber;
+        String key = "fraud:velocity:"+accountNumber;
 
         Long count = redisTemplate.opsForValue().increment(key);
 
@@ -123,7 +121,7 @@ public class FraudDetectionService {
     }
 
     private boolean isAmountSuspicious (String accountNumber, BigDecimal amount){
-        String avgKey = "fraud.avg_amount"+accountNumber;
+        String avgKey = "fraud:avg_amount:"+accountNumber;
         String avgStr = (String) redisTemplate.opsForValue().get(avgKey);
 
         if(avgStr == null){

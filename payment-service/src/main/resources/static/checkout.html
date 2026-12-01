@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Razorpay test checkout</title>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<h3>Add money (test mode)</h3>
+<input id="acc" placeholder="Account number">
+<input id="amt" placeholder="Amount (INR)" type="number" step="0.01">
+<button onclick="pay()">Pay</button>
+<pre id="out"></pre>
+<script>
+async function pay() {
+  const res = await fetch('/api/v1/payments/create-order', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({accountNumber: acc.value, amount: amt.value})
+  });
+  const order = await res.json();
+  if (!res.ok) { out.textContent = JSON.stringify(order, null, 2); return; }
+  new Razorpay({
+    key: order.razorpayKeyId,
+    order_id: order.razorpayOrderId,
+    amount: Math.round(order.amount * 100),
+    currency: order.currency,
+    name: 'Digital Banking',
+    // the webhook credits the account; this only shows the browser-side result
+    handler: r => out.textContent = 'Paid, waiting for webhook:\n' + JSON.stringify(r, null, 2)
+  }).open();
+}
+</script>

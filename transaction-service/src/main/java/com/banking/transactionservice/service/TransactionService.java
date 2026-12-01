@@ -9,11 +9,14 @@ import com.banking.transactionservice.entity.TransactionType;
 import com.banking.transactionservice.event.TransactionCompletedEvent;
 import com.banking.transactionservice.event.TransactionInitiatedEvent;
 import com.banking.transactionservice.repository.TransactionRepository;
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -54,10 +57,20 @@ log.info("SAGA Start - Transfer : {} -> {} amount: {}" ,
         request.getAmount()
          );
 
-    accountServiceClient.deductBalance(
-            request.getSenderAccountNumber(),
-            request.getAmount()
-    );
+    if (request.getSenderAccountNumber().equals(request.getReceiverAccountNumber())) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sender and receiver must be different");
+    }
+
+    try {
+        // receiver must exist, otherwise the later credit fails and the money is lost
+        accountServiceClient.getAccount(request.getReceiverAccountNumber());
+        accountServiceClient.deductBalance(
+                request.getSenderAccountNumber(),
+                request.getAmount()
+        );
+    } catch (FeignException e) {
+        throw new ResponseStatusException(HttpStatus.valueOf(e.status() > 0 ? e.status() : 502), "Account service rejected the transfer");
+    }
 
         Transaction transaction = new Transaction();
         transaction.setSenderAccountNumber(request.getSenderAccountNumber());
@@ -87,7 +100,7 @@ log.info("SAGA Start - Transfer : {} -> {} amount: {}" ,
 
 public TransactionResponse getTransaction(String transactionId) {
         return mapToResponse(transactionRepository.findById(transactionId).orElseThrow(()->
-            new RuntimeException("Transaction not found with id: " + transactionId)
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction not found with id: " + transactionId)
 
         ));
 }
@@ -103,9 +116,13 @@ public TransactionResponse verifyOTP(String transactionId, String otp) {
         log.info("Verify OTP verification request - transactionId: {}", transactionId);
 
         Transaction transaction = transactionRepository.findById(transactionId).orElseThrow(
-                () -> new RuntimeException("Transaction not found with id: " + transactionId));
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction not found with id: " + transactionId));
 
-    String otpKey = "verification:otp" + transactionId;
+    if (transaction.getStatus() != TransactionStatus.PENDING_VERIFICATION) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Transaction is not awaiting verification");
+    }
+
+    String otpKey = "verification:otp:" + transactionId;
     String storedOtp = (String) redisTemplate.opsForValue().get(otpKey);
 
     if(storedOtp == null) {
@@ -116,7 +133,7 @@ public TransactionResponse verifyOTP(String transactionId, String otp) {
     }
 
     if(!storedOtp.equals(otp)){
-        log.warn("Wrong OTP - blocking account and refunding: transactionId: {}, otp: {}", transactionId, otp);
+        log.warn("Wrong OTP - blocking account and refunding: transactionId: {}", transactionId);
         redisTemplate.delete(otpKey);
         blockAccountAndCompensate(transaction,"Wrong OTP entered - transaction cancelled" + " account blocked for security");
         return mapToResponse(transaction);

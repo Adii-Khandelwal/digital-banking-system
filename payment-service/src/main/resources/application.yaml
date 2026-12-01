@@ -24,8 +24,13 @@ server:
 
 
 razorpay:
-  key-id: rzp-xxxxxxxxx
-  key-secret: xxxx-change-me-xxxx
+  key-id: ${RAZORPAY_KEY_ID}
+  key-secret: ${RAZORPAY_KEY_SECRET}
+  webhook-secret: ${RAZORPAY_WEBHOOK_SECRET}
+
+account:
+  service:
+    url: http://localhost:8081
 
 management:
   endpoints:

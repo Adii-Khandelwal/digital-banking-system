@@ -32,7 +32,7 @@ public class NotificationService {
                 )
         );
     } catch(Exception e){
-            log.error("Error at notification service: {}",e.getMessage());
+            log.error("Error at notification service", e);
     }
     }
 
@@ -62,7 +62,7 @@ public class NotificationService {
 
         }
         catch(Exception e){
-            log.error("Error at notification service - consume transaction completed: {}",e.getMessage());
+            log.error("Error at notification service - consume transaction completed", e);
         }
     }
 
@@ -86,7 +86,7 @@ public class NotificationService {
 
             );
         } catch (Exception e){
-            log.error("Error at notification service - consume fraud detected: {}",e.getMessage());
+            log.error("Error at notification service - consume fraud detected", e);
         }
     }
 
@@ -110,7 +110,7 @@ public class NotificationService {
             );
         }
         catch (Exception e){
-            log.error("Error at notification service - consume transaction refunded: {}",e.getMessage());
+            log.error("Error at notification service - consume transaction refunded", e);
         }
     }
 
@@ -135,7 +135,7 @@ public class NotificationService {
 
         }
         catch (Exception e){
-            log.error("Error at notification service - consume payment: {}",e.getMessage());
+            log.error("Error at notification service - consume payment", e);
         }
     }
 
@@ -157,7 +157,7 @@ public class NotificationService {
 
         }
         catch (Exception e){
-            log.error("Error at notification service - consume payment: {}",e.getMessage());
+            log.error("Error at notification service - consume payment", e);
         }
         }
 

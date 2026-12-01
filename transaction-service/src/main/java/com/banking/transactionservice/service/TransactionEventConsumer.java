@@ -11,6 +11,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -56,15 +57,15 @@ public class TransactionEventConsumer {
                 return;
             }
             // generate 6 digit otp
-                String otp = String.format("%06d",(int) (Math.random()*900000)+100000);
+                String otp = String.format("%06d", new SecureRandom().nextInt(1_000_000));
             // store otp in redis - expires in 5 min
-            String otpKey = "verification:otp" + transactionId;
+            String otpKey = "verification:otp:" + transactionId;
             redisTemplate.opsForValue().set(otpKey,otp,OTP_EXPIRY_MIN, TimeUnit.MINUTES);
             // update status
             transaction.setStatus(TransactionStatus.PENDING_VERIFICATION);
             transactionRepository.save(transaction);
 
-            log.info("OTP generated for transaction: {}, expires in {} minutes", otp, OTP_EXPIRY_MIN);
+            log.info("OTP generated for transaction: {}, expires in {} minutes", transactionId, OTP_EXPIRY_MIN);
 
             //notify user
             Map<String,Object> otpEvent = new HashMap<>();
@@ -77,7 +78,7 @@ public class TransactionEventConsumer {
             kafkaTemplate.send(TRANSACTION_OTP_GENERATED_TOPIC,transactionId,otpEvent);
 
         }catch (Exception e){
-    log.error("Error at transaction event consumer: {}",e.getMessage());
+    log.error("Error at transaction event consumer", e);
         }
 
         }
@@ -93,7 +94,7 @@ public class TransactionEventConsumer {
 
         } catch (Exception e)
         {
-        log.error("Error at transaction event consumer at fraud check result: {}",e.getMessage());
+        log.error("Error at transaction event consumer at fraud check result", e);
         }
     }
 }

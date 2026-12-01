@@ -12,10 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("api/v1/payments")
@@ -37,9 +36,10 @@ public class PaymentController {
     // Razorpay webhook endpoint
     @PostMapping("/webhook")
     public ResponseEntity<String> handleWebhook(
-            @RequestBody Map<String,Object> payload
+            @RequestBody String body,
+            @RequestHeader("X-Razorpay-Signature") String signature
     ){
-        paymentService.handleWebhook(payload);
+        paymentService.handleWebhook(body, signature);
 
         return ResponseEntity.ok("Webhook processed successfully");
     }
