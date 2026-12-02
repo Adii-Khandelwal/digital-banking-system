@@ -11,24 +11,6 @@
   column-gap: 12px;
   row-gap: 1px;
   padding-bottom: 22px;
-  animation: enter var(--dur-slow) var(--ease-out) both;
-}
-
-.step:nth-child(2) {
-  animation-delay: 40ms;
-}
-.step:nth-child(3) {
-  animation-delay: 80ms;
-}
-.step:nth-child(n + 4) {
-  animation-delay: 120ms;
-}
-
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 .step:last-child {
@@ -122,7 +104,7 @@
 }
 
 .live {
-  animation: breathe 1400ms ease-in-out infinite;
+  animation: breathe var(--dur-pulse) var(--ease-in-out) infinite;
 }
 
 @keyframes breathe {
@@ -132,7 +114,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .step,
   .live {
     animation: none;
   }

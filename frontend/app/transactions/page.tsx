@@ -175,7 +175,7 @@ function List({ account }: { account: Account }) {
       )}
       {!failed && !rows && <LedgerSkeleton rows={6} />}
       {rows && rows.length === 0 && (
-        <div className={`panel fade-in ${styles.state}`}>
+        <div className={`panel ${styles.state}`}>
           <div className="empty-state">
             <EmptyArt kind="transactions" />
             <h2 className="empty-state-title">Nothing in your statement yet</h2>

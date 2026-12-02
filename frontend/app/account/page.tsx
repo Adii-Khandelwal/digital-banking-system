@@ -91,7 +91,7 @@ function SendAgain({ rows, me }: { rows: Transaction[]; me: string }) {
   return (
     <section className="section" aria-labelledby="again-h">
       <h2 id="again-h">Send again</h2>
-      <ul className={`panel list-enter ${styles.again}`}>
+      <ul className={`panel ${styles.again}`}>
         {list.map(([num, at]) => (
           <li key={num}>
             <Link href={`/send?to=${num}`} prefetch={false} className={styles.person}>
@@ -147,7 +147,7 @@ function Loading() {
 
 function FirstSteps() {
   return (
-    <section className={`panel fade-in ${styles.first}`} aria-labelledby="first-h">
+    <section className={`panel ${styles.first}`} aria-labelledby="first-h">
       <div className="empty-state">
         <EmptyArt kind="transactions" size={176} />
         <h2 id="first-h" className="empty-state-title">
@@ -233,7 +233,7 @@ function Dashboard({ a }: { a: Account }) {
       )}
 
       {waiting.length > 0 && (
-        <div className="notice info fade-in" role="status">
+        <div className="notice info" role="status">
           <p className="notice-label">Waiting for a one-time code</p>
           <p>
             {waiting.length === 1 ? "One transfer is" : `${waiting.length} transfers are`} on hold until you enter the code we sent you.{" "}

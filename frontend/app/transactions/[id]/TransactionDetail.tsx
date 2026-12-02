@@ -132,7 +132,7 @@ function stepsFor(tx: Transaction, mine: boolean): Step[] {
 
 function Missing() {
   return (
-    <div className="empty-state center fade-in" role="status">
+    <div className="empty-state center" role="status">
       <EmptyArt kind="notfound" size={160} />
       <h1 className="empty-state-title">We could not find this transfer</h1>
       <p>The link may be wrong, or the transfer belongs to another account.</p>
@@ -229,7 +229,7 @@ function Body({ id, account }: { id: string; account: Account }) {
 
   return (
     <>
-      <header className={`${s.hero} fade-in`}>
+      <header className={`${s.hero}`}>
         {done && (
           <div className={s.mark}>
             <SuccessMark size={56} label="Transfer completed" />

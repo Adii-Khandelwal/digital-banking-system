@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import AppShell from "@/components/AppShell";
+import NavPending from "@/components/NavPending";
 import { SessionProvider } from "@/lib/session";
 
 const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SessionProvider>
           <AppShell>{children}</AppShell>
+          <NavPending />
         </SessionProvider>
       </body>
     </html>
