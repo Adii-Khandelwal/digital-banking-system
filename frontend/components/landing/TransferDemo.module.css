@@ -116,9 +116,12 @@
   line-height: 1.4;
 }
 
-/* The result arrives once, after the last step. */
+/* The result arrives once, after the last step, and only in a demo the visitor started. */
 .outcome {
   margin: 0;
+}
+
+.played .outcome {
   animation: arrive var(--dur-slow) var(--ease-out) both;
 }
 

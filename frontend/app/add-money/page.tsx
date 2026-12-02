@@ -66,7 +66,7 @@ function Topups({
   if (rows.length === 0 && failed) return <TopupsFailed retry={retry} />;
   if (rows.length === 0)
     return (
-      <div className="panel empty-state center fade-in">
+      <div className="panel empty-state center">
         <EmptyArt kind="topups" size={144} />
         <p className="empty-state-title">No top-ups yet</p>
         <p>

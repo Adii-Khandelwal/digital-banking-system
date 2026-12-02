@@ -36,9 +36,22 @@ The aim is a bank that looks made by a person with taste: a recognisable brand, 
 - Copy is plain and specific, in the user's words (see Audience): say what happens, never a slogan, no internal thresholds or system names. No em dashes, no "It's not X, it's Y".
 - Navigation: a sidebar from 1000px (guilloche head, logo, icon plus text items with a brand bar on the current one, avatar and account at the foot), a bottom tab bar with icons on a phone.
 - Every font-size is in `rem`. Inputs are 16px or more (iOS does not zoom). Taps are 44px or more. Hover rules live inside `@media (hover: hover) and (pointer: fine)`; focus rules stay outside.
-- Motion: 120ms / 200ms / 320ms, ease-out `cubic-bezier(0.23, 1, 0.32, 1)`; animate only transform, opacity and colour (exceptions: the success mark's stroke draw and the theme reveal's `clip-path`). Lists rise in once (`.list-enter`, and the first eight statement rows), 6px and 35ms apart. Nothing bounces. Under reduced motion a global rule stops every animation and transition.
+- Motion: see the Motion section below.
 - Skeletons match the final size and stand in for client-loaded parts only. Search or filter boxes behave like the transactions filter: "/" focuses, Escape clears, Enter goes to the first result, an aria-live count.
 - Every colour is a token in `app/globals.css`.
+
+## Motion
+
+Rules from the owner's sys101 project (`sys101/.claude/rules/motion.md`), as they apply here. `lib/motion.test.ts` enforces the CSS ones.
+
+- Tokens in `lib/motion.ts`, mirrored as custom properties in `app/globals.css` (the test fails if they differ): `--dur-fast` 120ms, `--dur-base` 200ms, `--dur-slow` 320ms, `--dur-page` 160ms, `--dur-reveal` 560ms, `--dur-pulse` 1400ms, `--dur-reduced` 80ms; `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out` `cubic-bezier(0.645, 0.045, 0.355, 1)`. No duration or easing literals in CSS; no `ease-in`; every `transition` names its exact properties, never `all`; no `scale(0)`; no bounce.
+- Animate only transform, opacity and colour. Nothing moves by itself: no stagger, no scroll-triggered effects, no fade or rise of a page or section on load. Allowed: what a user's action causes (`.fade-in` on the code form, the order summary, filter results and the payment-confirming card; `TransferDemo` after the visitor presses a button), the skeleton pulse, `.live` breathing, the SuccessMark.
+- Press feedback: `scale(0.97)` on `:active` for buttons, `.btn`/`.cta`, `.text-button`, sidebar and tab-bar items, with `transition: transform var(--dur-fast) var(--ease-out)`. The statement rows put it on the `tr`, not the stretched link, so the hit area stays.
+- Hover rules sit inside `@media (hover: hover) and (pointer: fine)`; touch gets an `:active` colour. Focus rules stay outside.
+- Reduced motion: the `prefers-reduced-motion` block redefines the tokens (`--dur-fast` becomes `--dur-reduced`; `--dur-base`, `--dur-slow`, `--dur-page` become 0ms) and removes transforms (press, rise, breathing), so a helpful fade stays at 80ms and components follow without their own overrides.
+- Named exceptions: the theme reveal (`clip-path` circle over `--dur-reveal`, in `ThemeToggle.tsx`, pointer clicks only); `Reveal` (`grid-template-rows` 0fr to 1fr over `--dur-base` while content fades and rises 6px; small disclosure content only, used for the chart's "Show as a table"); the SuccessMark's stroke draw (`stroke-dashoffset`, once per success, no transform equivalent).
+- Slow navigation: `components/NavPending.tsx` shows the LogoMark, breathing, centred, when a clicked internal link has not arrived after 400ms (10s limit; instant and still under reduced motion; never for a keyboard-started click).
+- In-page links glide (`lib/glide.ts`, 320ms up to 700ms, eased, stopped by touch, wheel or key; instant under reduced motion). A keyboard-started click moves and focuses at once.
 
 ## Security and privacy
 

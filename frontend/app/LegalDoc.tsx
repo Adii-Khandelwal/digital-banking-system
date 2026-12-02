@@ -11,7 +11,7 @@ export interface LegalSection {
 export default function LegalDoc({ title, summary, sections, other }: { title: string; summary: string; sections: LegalSection[]; other: { href: string; label: string } }) {
   return (
     <main className={`page ${s.doc}`}>
-      <header className={`${s.head} fade-in`}>
+      <header className={s.head}>
         <h1 className="page-title">{title}</h1>
         <p className={s.summary}>{summary}</p>
       </header>

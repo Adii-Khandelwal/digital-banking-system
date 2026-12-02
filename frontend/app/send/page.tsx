@@ -148,7 +148,7 @@ function SendForm({ account, initialTo }: { account: Account; initialTo: string 
 
   if (blocked)
     return (
-      <div className="notice alert fade-in" role="alert">
+      <div className="notice alert" role="alert">
         <p className="notice-label">Sending is paused</p>
         <p>
           This account is blocked, so it cannot send money right now. Your balance of {formatMoney(account.balance)} has not changed. Contact the bank and they will open the account again.
@@ -158,7 +158,7 @@ function SendForm({ account, initialTo }: { account: Account; initialTo: string 
 
   if (account.balance < 0.02)
     return (
-      <div className="empty-state fade-in" role="status">
+      <div className="empty-state" role="status">
         <EmptyArt kind="topups" />
         <p className="empty-state-title">There is no money to send yet</p>
         <p>Your balance is {formatMoney(account.balance)}. Add some money, then come back.</p>
@@ -236,7 +236,7 @@ function SendForm({ account, initialTo }: { account: Account; initialTo: string 
 
   const complete = receiver.length === 12 && !toNow;
   return (
-    <form className={`${s.form} fade-in`} onSubmit={review} noValidate>
+    <form className={`${s.form}`} onSubmit={review} noValidate>
       <div className={s.from}>
         <Avatar digits={account.accountNumber} size={40} />
         <div>

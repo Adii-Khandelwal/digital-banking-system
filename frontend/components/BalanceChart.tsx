@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import Reveal from "./Reveal";
 import { formatMoney } from "@/lib/money";
 
 export interface BalancePoint {
@@ -20,6 +21,7 @@ const W = 1000; // the plot's own units; it stretches to any width, strokes stay
 export default function BalanceChart({ points, title = "Balance over time", height = 160 }: { points: BalancePoint[]; title?: string; height?: number }) {
   const id = useId();
   const [active, setActive] = useState<number | null>(null);
+  const [tableOpen, setTableOpen] = useState(false);
 
   const data = useMemo(() => points.map((p) => ({ t: new Date(p.at).getTime(), v: p.balance, d: new Date(p.at) })).filter((p) => !Number.isNaN(p.t)).sort((a, b) => a.t - b.t), [points]);
 
@@ -129,8 +131,11 @@ export default function BalanceChart({ points, title = "Balance over time", heig
         </span>
       </div>
 
-      <details className="chart-table">
-        <summary>Show as a table</summary>
+      <div className="chart-table">
+        <button type="button" className="chart-table-toggle" aria-expanded={tableOpen} aria-controls={`${id}-table`} onClick={() => setTableOpen((v) => !v)}>
+          Show as a table
+        </button>
+        <Reveal open={tableOpen} id={`${id}-table`}>
         <table>
           <thead>
             <tr>
@@ -149,7 +154,8 @@ export default function BalanceChart({ points, title = "Balance over time", heig
             ))}
           </tbody>
         </table>
-      </details>
+        </Reveal>
+      </div>
     </figure>
   );
 }
