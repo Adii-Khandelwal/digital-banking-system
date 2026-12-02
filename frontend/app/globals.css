@@ -88,8 +88,8 @@
   --on-teal: oklch(20% 0.04 208);
   --on-deep: oklch(93% 0.035 92);
   --on-deep-muted: oklch(78% 0.03 205);
-  --solid: oklch(80% 0.09 205);
-  --solid-hover: oklch(87% 0.08 205);
+  --solid: oklch(87% 0.045 92);
+  --solid-hover: oklch(93% 0.04 92);
   --on-solid: oklch(20% 0.04 208);
   --brass-text: oklch(80% 0.11 85);
   --brass-500: oklch(66% 0.1 85);
@@ -133,8 +133,8 @@
     --on-teal: oklch(20% 0.04 208);
     --on-deep: oklch(93% 0.035 92);
     --on-deep-muted: oklch(78% 0.03 205);
-    --solid: oklch(80% 0.09 205);
-    --solid-hover: oklch(87% 0.08 205);
+    --solid: oklch(87% 0.045 92);
+    --solid-hover: oklch(93% 0.04 92);
     --on-solid: oklch(20% 0.04 208);
     --brass-text: oklch(80% 0.11 85);
     --brass-500: oklch(66% 0.1 85);
