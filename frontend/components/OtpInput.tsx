@@ -14,19 +14,27 @@ export default function OtpInput({ value, onChange, invalid, disabled, described
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const code = cleanOtp(value);
   const cells = toCells(code);
+  // The newest code, updated the moment a box changes. Two quick keystrokes (fast typing, SMS autofill) can arrive before
+  // React re-renders, so the handlers read this instead of the props from the last render.
+  const latest = useRef(code);
+  latest.current = code;
+  const commit = (next: string) => {
+    latest.current = next;
+    onChange(next);
+  };
   const focus = (i: number) => refs.current[Math.max(0, Math.min(OTP_LENGTH - 1, i))]?.focus();
 
   /** Replace one box; removing a digit closes the gap, like editing text. */
   const edit = (i: number, digit: string) => {
-    const chars = code.split("");
+    const chars = latest.current.split("");
     if (digit) chars[i] = digit;
     else chars.splice(i, 1);
-    onChange(chars.join("").slice(0, OTP_LENGTH));
+    commit(chars.join("").slice(0, OTP_LENGTH));
   };
 
   const fill = (raw: string) => {
     const next = cleanOtp(raw);
-    onChange(next);
+    commit(next);
     focus(next.length >= OTP_LENGTH ? OTP_LENGTH - 1 : next.length);
   };
 
@@ -52,7 +60,7 @@ export default function OtpInput({ value, onChange, invalid, disabled, described
           aria-invalid={invalid || undefined}
           disabled={disabled}
           onFocus={(e) => {
-            if (i > code.length) return focus(code.length);
+            if (i > latest.current.length) return focus(latest.current.length);
             e.currentTarget.select();
           }}
           onChange={(e) => {
@@ -65,7 +73,7 @@ export default function OtpInput({ value, onChange, invalid, disabled, described
             if (d) focus(i + 1);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Backspace" && !c) {
+            if (e.key === "Backspace" && !latest.current[i]) {
               e.preventDefault();
               if (i > 0) edit(i - 1, "");
               focus(i - 1);
@@ -74,7 +82,7 @@ export default function OtpInput({ value, onChange, invalid, disabled, described
               focus(i - 1);
             } else if (e.key === "ArrowRight") {
               e.preventDefault();
-              focus(Math.min(i + 1, code.length));
+              focus(Math.min(i + 1, latest.current.length));
             } else if (e.key === "Home") {
               e.preventDefault();
               focus(0);

@@ -54,6 +54,7 @@ export function LedgerRow({
   amountWord,
   status,
   voided,
+  incoming,
 }: {
   href?: string;
   date: string;
@@ -64,6 +65,8 @@ export function LedgerRow({
   status: React.ReactNode;
   /** The amount never moved: draw it struck through. */
   voided?: boolean;
+  /** Money came in: the amount takes the positive colour (the sign and hidden word already say it). */
+  incoming?: boolean;
 }) {
   return (
     <tr>
@@ -79,7 +82,7 @@ export function LedgerRow({
         <span className="cell-sub mono">{sub}</span>
       </td>
       <td className="c-status">{status}</td>
-      <td className={`c-amount amount r${voided ? " " + styles.void : ""}`}>
+      <td className={`c-amount amount r${voided ? " " + styles.void : incoming ? " in" : ""}`}>
         {amountWord && <span className="sr-only">{amountWord} </span>}
         {amount}
       </td>
@@ -99,6 +102,7 @@ export default function TransactionRow({ t, me, short }: { t: Transaction; me: s
       amountWord={dir === "sent" ? "Sent" : "Received"}
       status={<StatusMark info={transactionStatus(t.status)} />}
       voided={t.status === "FAILED" || t.status === "FLAGGED"}
+      incoming={dir === "received" && t.status === "COMPLETED"}
     />
   );
 }

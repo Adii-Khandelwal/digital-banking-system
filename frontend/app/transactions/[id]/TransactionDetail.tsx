@@ -2,12 +2,15 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import Avatar from "@/components/Avatar";
+import EmptyArt from "@/components/EmptyArt";
 import OtpInput from "@/components/OtpInput";
 import PageTitle from "@/components/PageTitle";
 import RequireAccount from "@/components/RequireAccount";
 import Skeleton from "@/components/Skeleton";
 import StatusMark from "@/components/StatusMark";
 import Steps from "@/components/Steps";
+import SuccessMark from "@/components/SuccessMark";
 import { amountText, directionOf } from "@/components/TransactionRow";
 import { api, ApiError, describeError } from "@/lib/api";
 import { formatDateTime, formatMoney, groupAccount } from "@/lib/money";
@@ -42,13 +45,13 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
   };
 
   return (
-    <section className={s.verify} aria-labelledby="otp-h">
-      <h2 id="otp-h">Enter your code</h2>
+    <section className={`${s.verify} card fade-in`} aria-labelledby="otp-h">
+      <h2 id="otp-h">Enter your code to send {money}</h2>
       <p className={s.hint}>We sent you a {OTP_LENGTH}-digit code. It works for 5 minutes.</p>
       <form onSubmit={submit} noValidate>
         <div className={s.codeRow}>
           <OtpInput value={code} onChange={setCode} invalid={!!error} disabled={busy} describedBy={error ? errId : undefined} />
-          <p className={s.count} aria-hidden="true">
+          <p className={s.count} aria-live="polite">
             {code.length} of {OTP_LENGTH} digits
           </p>
           {error && (
@@ -57,12 +60,13 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
             </p>
           )}
         </div>
-        <p className={s.once}>
-          <strong>You get one try.</strong> A wrong code cancels this transfer, refunds {money} to your account and blocks it until you contact the bank. Compare the digits with the message, then confirm.
-        </p>
-        <div className="actions">
-          <button type="submit" className="cta" disabled={busy || !complete}>
-            {busy ? "Checking…" : `Confirm ${money}`}
+        <div className="notice alert" style={{ marginTop: 16 }}>
+          <p className="notice-label">You get one try</p>
+          <p>A wrong code cancels this transfer, refunds {money} to your account and blocks it until you contact the bank. Compare the digits with the message before you confirm.</p>
+        </div>
+        <div className={s.verifyActions}>
+          <button type="submit" className="cta btn-block" disabled={busy || !complete}>
+            {busy ? "Checking…" : `Confirm and send ${money}`}
           </button>
           {DEV_OTP && (
             <button
@@ -128,31 +132,26 @@ function stepsFor(tx: Transaction, mine: boolean): Step[] {
 
 function Missing() {
   return (
-    <>
-      <PageTitle className="page-title">Transfer not found</PageTitle>
-      <p className={s.lead}>We could not find this transfer. The link may be wrong, or the transfer belongs to another account.</p>
+    <div className="empty-state center fade-in" role="status">
+      <EmptyArt kind="notfound" size={160} />
+      <h1 className="empty-state-title">We could not find this transfer</h1>
+      <p>The link may be wrong, or the transfer belongs to another account.</p>
       <div className="actions">
         <Link href="/transactions" className="cta">
-          All transactions
+          See all transactions
         </Link>
       </div>
-    </>
+    </div>
   );
 }
 
 function Loading() {
   return (
     <div role="status" aria-label="Loading the transfer">
-      <Skeleton w={180} h={22} mt={8} />
-      <Skeleton w="min(320px, 70%)" h={44} mt={6} />
-      <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--line)" }}>
-        <Skeleton w={200} h={22} />
-        <Skeleton w="min(460px, 100%)" h={26} mt={10} />
-      </div>
-      <div style={{ marginTop: 40 }}>
-        <Skeleton w={160} h={26} />
-        <Skeleton w="100%" h={150} mt={14} />
-      </div>
+      <Skeleton w={200} h={40} mt={8} />
+      <Skeleton w="min(360px, 80%)" h={56} mt={14} />
+      <Skeleton w="min(460px, 100%)" h={24} mt={16} />
+      <Skeleton w="100%" h={190} mt={32} />
     </div>
   );
 }
@@ -220,52 +219,79 @@ function Body({ id, account }: { id: string; account: Account }) {
 
   const dir = directionOf(tx, me);
   const mine = dir === "sent";
-  const other = groupAccount(mine ? tx.receiverAccountNumber : tx.senderAccountNumber);
+  const otherNumber = mine ? tx.receiverAccountNumber : tx.senderAccountNumber;
   const void_ = tx.status === "FLAGGED" || tx.status === "FAILED";
-  const when = tx.completedAt ? `Completed ${formatDateTime(tx.completedAt)}` : `Started ${formatDateTime(tx.createdAt)}`;
+  const blocked = account.status === "BLOCKED";
+  const money = formatMoney(tx.amount);
+  const when = tx.completedAt ? "" : `Started ${formatDateTime(tx.createdAt)}`;
+  const sentence = statusSentence(tx, mine, blocked);
+  const done = tx.status === "COMPLETED";
 
   return (
     <>
-      <p className={s.dir}>
-        {mine ? "Sent to" : "Received from"} <span className={`mono ${s.acct}`}>{other}</span>
-      </p>
-      <PageTitle className={`${s.amount}${void_ ? " " + s.void : ""}`}>{amountText(tx, me)}</PageTitle>
-      <div className={s.line}>
-        <StatusMark info={info} />
-        <span className={s.when}>{when}</span>
-      </div>
-      <p className={s.lead} aria-live="polite">
-        {statusSentence(tx, mine, account.status === "BLOCKED")}
-      </p>
-      {failed && (
-        <p className={s.sub} role="status">
-          Not refreshing right now. This is the last result the bank gave.{" "}
-          <button type="button" className={s.link} onClick={() => void load()}>
-            Check now
-          </button>
+      <header className={`${s.hero} fade-in`}>
+        {done && (
+          <div className={s.mark}>
+            <SuccessMark size={56} label="Transfer completed" />
+          </div>
+        )}
+        <p className={s.dir}>
+          <Avatar digits={otherNumber} size={32} />
+          <span>
+            {mine ? "Sent to" : "Received from"} <b>Account ending {otherNumber.slice(-4)}</b>
+            <span className={`mono ${s.acct}`}>{groupAccount(otherNumber)}</span>
+          </span>
         </p>
-      )}
-      {live && slow && (
-        <p className={s.sub} role="status">
-          This is taking longer than usual and the page has stopped refreshing.{" "}
-          <button type="button" className={s.link} onClick={() => void load()}>
-            Check now
-          </button>
-        </p>
-      )}
+        <PageTitle className={`${s.amount}${void_ ? " " + s.void : ""}${done && !mine ? " " + s.in : ""}`}>{amountText(tx, me)}</PageTitle>
+        <div className={s.line}>
+          <StatusMark info={info} />
+          {when && <span className={s.when}>{when}</span>}
+        </div>
+        {tx.status === "FLAGGED" && mine ? (
+          <div className="notice good" role="status" aria-live="polite">
+            <p className="notice-label">Your money is back</p>
+            <p>{sentence}</p>
+          </div>
+        ) : tx.status === "FAILED" ? (
+          <div className="notice alert" role="status" aria-live="polite">
+            <p className="notice-label">Did not go through</p>
+            <p>{sentence}</p>
+          </div>
+        ) : (
+          <p className={s.lead} aria-live="polite">
+            {sentence}
+          </p>
+        )}
+        {failed && (
+          <p className={s.sub} role="status">
+            Not refreshing right now. This is the last result the bank gave.{" "}
+            <button type="button" className={s.link} onClick={() => void load()}>
+              Check now
+            </button>
+          </p>
+        )}
+        {live && slow && (
+          <p className={s.sub} role="status">
+            This is taking longer than usual and the page has stopped refreshing.{" "}
+            <button type="button" className={s.link} onClick={() => void load()}>
+              Check now
+            </button>
+          </p>
+        )}
+      </header>
 
       {tx.status === "PENDING_VERIFICATION" && mine && <Verify tx={tx} onDone={(t) => setTx(t)} />}
 
       <section className="section" aria-labelledby="steps-h">
         <h2 id="steps-h">What happened</h2>
-        <div className={s.steps}>
+        <div className={`${s.steps} panel`}>
           <Steps steps={stepsFor(tx, mine)} live={live} />
         </div>
       </section>
 
       <section className="section" aria-labelledby="facts-h">
         <h2 id="facts-h">Details</h2>
-        <dl className="facts" style={{ marginTop: 8 }}>
+        <dl className={`${s.facts} facts panel`}>
           <div>
             <dt>From</dt>
             <dd className="mono">
@@ -282,7 +308,7 @@ function Body({ id, account }: { id: string; account: Account }) {
           </div>
           <div>
             <dt>Amount</dt>
-            <dd className="mono">{formatMoney(tx.amount)}</dd>
+            <dd className="mono">{money}</dd>
           </div>
           {tx.description && (
             <div>
@@ -310,8 +336,8 @@ function Body({ id, account }: { id: string; account: Account }) {
       </section>
 
       <div className="actions">
-        <Link href="/send" className="cta cta-quiet">
-          Send another
+        <Link href={mine && done ? `/send?to=${tx.receiverAccountNumber}` : "/send"} className="cta cta-quiet">
+          {mine && done ? "Send to them again" : "Send money"}
         </Link>
       </div>
     </>

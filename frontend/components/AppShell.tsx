@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import Avatar from "./Avatar";
+import Guilloche from "./Guilloche";
 import Icon, { type IconName } from "./Icon";
 import LogoMark from "./LogoMark";
 import ThemeToggle from "./ThemeToggle";
@@ -18,8 +20,8 @@ const NAV: { href: string; label: string; short: string; icon: IconName }[] = [
 function Brand({ href }: { href: string }) {
   return (
     <Link href={href} prefetch={false} className="logo">
-      <LogoMark />
-      Passbook
+      <LogoMark size={28} />
+      <span className="logo-word">Passbook</span>
     </Link>
   );
 }
@@ -41,18 +43,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <div className={`shell ${account ? "has-nav" : "no-nav"}`}>
       {account && (
         <aside className="sidebar" aria-label="Navigation">
-          <Brand href="/account" />
+          <div className="sidebar-head">
+            <Guilloche className="sidebar-engraving" />
+            <Brand href="/account" />
+          </div>
           <nav aria-label="Main">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} prefetch={false} className="nav-item" aria-current={current(n.href)}>
+                <Icon name={n.icon} size={18} />
                 {n.label}
               </Link>
             ))}
           </nav>
           <div className="sidebar-foot">
-            <div className="who">
-              <strong>{account.accountHolderName}</strong>
-              <span className="mono muted">{groupAccount(account.accountNumber)}</span>
+            <div className="who-row">
+              <Avatar name={account.accountHolderName} size={38} />
+              <div className="who">
+                <strong>{account.accountHolderName}</strong>
+                <span className="mono muted">{groupAccount(account.accountNumber)}</span>
+              </div>
             </div>
             <div className="actions" style={{ margin: 0, justifyContent: "space-between" }}>
               <button type="button" className="text-button" onClick={leave}>

@@ -3,10 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Avatar from "@/components/Avatar";
 import Field from "@/components/Field";
+import Guilloche from "@/components/Guilloche";
+import LogoMark from "@/components/LogoMark";
+import Steps from "@/components/Steps";
 import { api, describeError } from "@/lib/api";
 import { digitsOnly, groupAccount, isAccountNumber, parseAmount } from "@/lib/money";
 import { useSession } from "@/lib/session";
+import { transactionSteps } from "@/lib/status";
 import type { AccountType } from "@/lib/types";
 import s from "./page.module.css";
 
@@ -74,7 +79,7 @@ function OpenAccount() {
           <p>{formError}</p>
         </div>
       )}
-      <button type="submit" className="btn" disabled={busy}>
+      <button type="submit" className="btn btn-block" disabled={busy}>
         {busy ? "Opening…" : "Open account"}
       </button>
     </form>
@@ -115,12 +120,14 @@ function FindAccount() {
         error={error}
         hint="The 12 digits shown on your account page."
       />
-      <button type="submit" className="btn" disabled={busy}>
+      <button type="submit" className="btn btn-block" disabled={busy}>
         {busy ? "Opening…" : "Open my account"}
       </button>
     </form>
   );
 }
+
+const SAMPLE_STEPS = transactionSteps("PENDING_VERIFICATION");
 
 export default function Home() {
   const { state } = useSession();
@@ -128,23 +135,49 @@ export default function Home() {
 
   return (
     <main className={`page ${s.home}`}>
-      <header className={s.head}>
-        <h1>Open an account</h1>
-        <p className="page-lead">Fill in your details and a first deposit, then you can send money to any other account number. This is a practice bank, so no real money is used.</p>
-      </header>
+      <section className={`brand-panel fade-in ${s.hero}`} aria-labelledby="home-h">
+        <Guilloche variant="band" />
+        <Guilloche variant="rosette" />
+        <p className={s.word}>
+          <LogoMark size={26} />
+          <span>Passbook</span>
+        </p>
+        <h1 id="home-h" className={s.title}>
+          Open an account, add money and send it to anyone with an account number.
+        </h1>
+        <p className={s.lead}>It takes a minute. This is a practice bank, so no real money is used.</p>
+      </section>
 
-      <div className={`card ${s.form}`}>
+      <figure className={`${s.example} list-enter`} aria-label="Example of a transfer">
+          <figcaption className={s.exampleHead}>
+            <span className={s.tag}>Example, not a real account</span>
+            <span className={s.balance}>
+              ₹12,480<span className={s.paise}>.50</span>
+            </span>
+            <span className={s.balanceNote}>Balance after the transfer below</span>
+          </figcaption>
+          <div className={s.to}>
+            <Avatar digits="5566" size={36} />
+            <span>
+              Sending <strong className="num">₹11,000</strong> to account ending <span className="mono">5566</span>
+            </span>
+          </div>
+          <Steps steps={SAMPLE_STEPS} />
+      </figure>
+
+      <div className={`card ${s.form} fade-in`}>
         {state.phase === "ready" && (
           <p className={s.resume} role="status">
-            Open on this browser: <strong>{state.account.accountHolderName}</strong>, <span className="mono">{groupAccount(state.account.accountNumber)}</span>. <Link href="/account" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>Go to your account</Link>
+            Open on this browser: <strong>{state.account.accountHolderName}</strong>, <span className="mono">{groupAccount(state.account.accountNumber)}</span>. <Link href="/account">Go to your account</Link>
           </p>
         )}
+        <h2 className={s.formTitle}>{tab === "open" ? "Open your account" : "Open your account with its number"}</h2>
         <div className="tabs" role="group" aria-label="Choose">
           <button type="button" aria-pressed={tab === "open"} onClick={() => setTab("open")}>
-            New account
+            I am new
           </button>
           <button type="button" aria-pressed={tab === "find"} onClick={() => setTab("find")}>
-            I have a number
+            I have an account
           </button>
         </div>
         {tab === "open" ? <OpenAccount /> : <FindAccount />}
@@ -152,11 +185,11 @@ export default function Home() {
 
       <section className={s.rules} aria-labelledby="rules-h">
         <h2 id="rules-h">When we ask for a code</h2>
-        <p>Before money leaves your account we check the transfer. If it looks unusual, we ask for a one-time code first. For example:</p>
+        <p>Before money leaves your account we check the transfer. Most go straight through. If one looks unusual, we ask for a one-time code first, for example when there are:</p>
         <ul>
           <li>Many transfers in a short time</li>
           <li>An amount far above what you usually send</li>
-          <li>Nearly all of your balance</li>
+          <li>A transfer of nearly all of your balance</li>
         </ul>
         <p>Enter the code and the transfer goes through. If the code is wrong, the transfer is cancelled, your money comes back and the account is blocked until you contact the bank.</p>
       </section>

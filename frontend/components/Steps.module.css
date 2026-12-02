@@ -10,7 +10,25 @@
   grid-template-columns: 22px minmax(0, 1fr) auto;
   column-gap: 12px;
   row-gap: 1px;
-  padding-bottom: 18px;
+  padding-bottom: 22px;
+  animation: enter var(--dur-slow) var(--ease-out) both;
+}
+
+.step:nth-child(2) {
+  animation-delay: 40ms;
+}
+.step:nth-child(3) {
+  animation-delay: 80ms;
+}
+.step:nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .step:last-child {
@@ -26,6 +44,11 @@
   bottom: 4px;
   width: 1px;
   background: var(--edge);
+}
+
+.step.done:not(:last-child)::before {
+  background: var(--positive);
+  opacity: 0.55;
 }
 
 .step.next:not(:last-child)::before {
@@ -47,6 +70,14 @@
   color: var(--muted);
 }
 
+.dot:has(:global(.mark.done)) {
+  color: var(--positive);
+}
+
+.now .dot {
+  color: var(--brand);
+}
+
 .title {
   grid-row: 1;
   grid-column: 2;
@@ -65,7 +96,11 @@
 }
 
 .now .state {
-  color: var(--text);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.now .title {
   font-weight: 600;
 }
 
@@ -97,6 +132,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .step,
   .live {
     animation: none;
   }

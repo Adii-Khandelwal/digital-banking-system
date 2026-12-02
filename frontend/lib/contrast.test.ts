@@ -55,4 +55,33 @@ describe.each(Object.entries(themes))("%s contrast", (_n, t) => {
   it("edge on surface is at least 3:1 (input borders)", () => {
     expect(ratio(t.edge, t.surface)).toBeGreaterThanOrEqual(3);
   });
+  for (const fg of ["text", "muted", "brand"])
+    it(`${fg} on brand-tint is at least 4.5:1 (current item, hovered row)`, () => {
+      expect(ratio(t[fg], t["brand-tint"])).toBeGreaterThanOrEqual(4.5);
+    });
+  for (const bg of ["bg", "surface", "warm-tint"])
+    it(`warm on ${bg} is at least 4.5:1`, () => {
+      expect(ratio(t.warm, t[bg])).toBeGreaterThanOrEqual(4.5);
+    });
+  it("text on warm-tint is at least 4.5:1", () => {
+    expect(ratio(t.text, t["warm-tint"])).toBeGreaterThanOrEqual(4.5);
+  });
+  for (const bg of ["bg", "surface", "surface-2", "positive-bg"])
+    it(`positive on ${bg} is at least 4.5:1 (money in)`, () => {
+      expect(ratio(t.positive, t[bg])).toBeGreaterThanOrEqual(4.5);
+    });
+  for (const fg of ["on-deep", "on-deep-muted"])
+    it(`${fg} on brand-deep is at least 4.5:1 (passbook cover)`, () => {
+      expect(ratio(t[fg], t["brand-deep"])).toBeGreaterThanOrEqual(4.5);
+    });
+  it("on-solid on solid-hover is at least 4.5:1 (hovered primary button)", () => {
+    expect(ratio(t["on-solid"], t["solid-hover"])).toBeGreaterThanOrEqual(4.5);
+  });
+  for (let i = 1; i <= 6; i++)
+    it(`avatar tint ${i} text is at least 4.5:1`, () => {
+      expect(ratio(t[`av${i}-fg`], t[`av${i}-bg`])).toBeGreaterThanOrEqual(4.5);
+    });
+  it("every token block defines the same names", () => {
+    expect(Object.keys(t).sort()).toEqual(Object.keys(themes.light).sort());
+  });
 });

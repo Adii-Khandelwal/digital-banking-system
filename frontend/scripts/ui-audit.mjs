@@ -72,7 +72,11 @@ const CHECKS = (narrow) => {
   const clipped = [...document.querySelectorAll("body *")].filter((e) => {
     if (!vis(e) || e.scrollWidth <= e.clientWidth + 4 || e.clientWidth === 0 || e.closest(".sr-only") || !e.textContent.trim()) return false;
     const s = getComputedStyle(e);
-    return !["inline"].includes(s.display) && s.overflowX !== "auto" && s.overflowX !== "scroll";
+    if (["inline"].includes(s.display) || s.overflowX === "auto" || s.overflowX === "scroll") return false;
+    // Decoration (the engraved line pattern, aria-hidden) is meant to bleed past its card: only real content counts.
+    const edge = e.getBoundingClientRect().right + 4;
+    const real = [...e.querySelectorAll("*")].filter((c) => !c.closest('[aria-hidden="true"]') && vis(c));
+    return real.some((c) => c.getBoundingClientRect().right > edge);
   });
   if (clipped.length) out.push(`clipped x${clipped.length}: ${clipped.slice(0, 4).map((e) => desc(e) + ` sw=${e.scrollWidth}/cw=${e.clientWidth}`).join(" | ")}`);
   const leaf = [...document.querySelectorAll("main *")].filter((e) => vis(e) && !e.children.length);
