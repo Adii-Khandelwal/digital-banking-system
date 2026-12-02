@@ -122,6 +122,19 @@
   }
 }
 
+/* No times to show (a sample, a plan): the rail sits at the left edge. */
+.untimed .step {
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+
+.untimed .time {
+  display: none;
+}
+
+.untimed .step:not(:last-child)::before {
+  left: 10.5px;
+}
+
 @media (max-width: 639px) {
   .step {
     grid-template-columns: 22px minmax(0, 1fr);

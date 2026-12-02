@@ -1995,28 +1995,32 @@ button {
   outline-color: var(--on-deep);
 }
 
-.passbook .btn,
-.passbook .cta {
+:is(.passbook, .on-deep) .btn,
+:is(.passbook, .on-deep) .cta {
   background: var(--on-deep);
   border-color: var(--on-deep);
   color: var(--teal-900);
   box-shadow: none;
 }
 
-.passbook .cta-quiet {
+:is(.passbook, .on-deep) .cta-quiet {
   background: transparent;
   border-color: var(--on-deep-muted);
   color: var(--on-deep);
 }
 
+.on-deep :focus-visible {
+  outline-color: var(--on-deep);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .passbook .btn:hover:not(:disabled),
-  .passbook .cta:hover:not(:disabled) {
+  :is(.passbook, .on-deep) .btn:hover:not(:disabled),
+  :is(.passbook, .on-deep) .cta:hover:not(:disabled) {
     background: var(--brass-100);
     border-color: var(--brass-100);
     color: var(--teal-900);
   }
-  .passbook .cta-quiet:hover:not(:disabled) {
+  :is(.passbook, .on-deep) .cta-quiet:hover:not(:disabled) {
     background: transparent;
     border-color: var(--on-deep);
     color: var(--on-deep);

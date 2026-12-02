@@ -13,7 +13,7 @@ const WORD: Record<StepState, string> = { done: "Done", now: "Now", next: "Next"
  */
 export default function Steps({ steps, live = false }: { steps: Step[]; live?: boolean }) {
   return (
-    <ol className={s.steps}>
+    <ol className={`${s.steps}${steps.some((x) => x.at) ? "" : " " + s.untimed}`}>
       {steps.map((step) => (
         <li key={step.title} className={`${s.step} ${s[step.state]}`} aria-current={step.state === "now" ? "step" : undefined}>
           <span className={s.time}>{step.at ? shortDateTime(step.at) : ""}</span>

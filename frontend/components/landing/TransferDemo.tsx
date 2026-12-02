@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Avatar from "@/components/Avatar";
 import Steps from "@/components/Steps";
 import SuccessMark from "@/components/SuccessMark";
-import { formatMoney, splitMoney } from "@/lib/money";
+import { Money } from "@/components/Money";
+import { formatMoney } from "@/lib/money";
 import { DEMO_AMOUNT, DEMO_START_BALANCE, demoFrames, type DemoRun } from "./demoFrames";
 import s from "./TransferDemo.module.css";
 
@@ -23,7 +23,7 @@ function announce(run: DemoRun, frame: number): string {
  * "See it work": a sample transfer steps through the real Steps list when the visitor presses a button.
  * It starts on the finished large example, so it reads fully without any motion; under reduced motion a press jumps to the end.
  */
-export default function TransferDemo() {
+export default function TransferDemo({ children }: { children?: React.ReactNode }) {
   const [run, setRun] = useState<DemoRun>("large");
   const [frame, setFrame] = useState(LAST);
   const [pressed, setPressed] = useState(false);
@@ -42,16 +42,14 @@ export default function TransferDemo() {
 
   const f = demoFrames(run)[frame];
   const amount = DEMO_AMOUNT[run];
-  const balance = splitMoney(f.held ? DEMO_START_BALANCE - amount : DEMO_START_BALANCE);
+  const balance = f.held ? DEMO_START_BALANCE - amount : DEMO_START_BALANCE;
   const done = frame === LAST;
 
   return (
-    <section className={s.demo} id="see-it-work" aria-labelledby="demo-h">
+    <div className={s.demo} id="see-it-work">
       <div className={s.words}>
-        <h2 id="demo-h" className={s.title}>
-          Watch a transfer go through
-        </h2>
-        <p className={s.lead}>Pick an amount. A small one goes straight through. A large one stops and asks for a code before any money reaches the other person.</p>
+        {children}
+        <p className={s.lead}>Try it. Pick an amount. A small one goes straight through. A large one stops and asks for a code before any money reaches the other person.</p>
         <div className={s.choices} role="group" aria-label="Try a sample transfer">
           {(["small", "large"] as const).map((r) => (
             <button key={r} type="button" className={`cta ${run === r && pressed ? "" : "cta-quiet"} ${s.choice}`} aria-pressed={pressed && run === r} onClick={() => play(r)}>
@@ -68,7 +66,6 @@ export default function TransferDemo() {
       <figure className={`${s.sheet}${pressed ? " " + s.played : ""}`} aria-label="Example account and transfer, not real">
         <figcaption className={s.head}>
           <span className={s.who}>
-            <Avatar name="Asha Rao" size={40} />
             <span>
               <strong>Asha Rao</strong>
               <span className={s.tag}>Example account</span>
@@ -77,17 +74,14 @@ export default function TransferDemo() {
           <span className={s.balanceBox}>
             <span className={s.balanceLabel}>Balance</span>
             <span className={s.balance}>
-              {balance.symbol}
-              {balance.whole}
-              <span className={s.paise}>.{balance.paise}</span>
+              <Money value={balance} />
             </span>
           </span>
         </figcaption>
 
         <p className={s.to}>
-          <Avatar digits="5566" size={32} />
           <span>
-            Sending <strong className="num">{rupees(amount)}</strong> to account ending <span className="mono">5566</span>
+            Sending <strong className="num">{rupees(amount)}</strong> to account ending <span className="num">5566</span>
           </span>
         </p>
 
@@ -116,6 +110,6 @@ export default function TransferDemo() {
           </div>
         )}
       </figure>
-    </section>
+    </div>
   );
 }
