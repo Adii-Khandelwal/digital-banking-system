@@ -93,31 +93,12 @@ NEXT_PUBLIC_DEMO=true npm run dev      # open http://localhost:3000
 
 A transfer is a **saga**: a chain of small steps where every step has an undo, so nothing stays half done.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor You
-    participant T as Transaction service
-    participant A as Account service
-    participant F as Fraud detection
-
-    You->>T: Send 500
-    T->>A: Take 500 from the sender (atomic)
-    T--)F: transaction.initiated
-    alt Looks normal
-        F--)T: fraud.check.clean
-        T--)A: transaction.completed (credit the receiver once)
-    else Looks unusual
-        F--)T: verification.required
-        You->>T: Enter the one-time code
-        alt Right code
-            T--)A: transaction.completed
-        else Wrong code
-            T->>A: Refund the sender once
-            T--)A: fraud.detected (block the account)
-        end
-    end
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/transfer-sequence-dark.svg">
+    <img src="docs/diagrams/transfer-sequence-light.svg" alt="Sequence of a transfer: you send money to the transaction service, which takes it from the sender's account and asks the fraud check. If the check is clean the receiver is credited once; if the transfer looks unusual, you enter a one-time code and then the receiver is credited once. A wrong code refunds the sender and blocks the account." width="100%">
+  </picture>
+</p>
 
 "Unusual" means more than 5 transfers in a minute, an amount over 5 times the sender's average, or more than 90% of the balance.
 
