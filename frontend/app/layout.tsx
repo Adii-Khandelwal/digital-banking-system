@@ -27,12 +27,12 @@ export const viewport: Viewport = {
   ],
 };
 
-// Sets data-theme before first paint from the saved choice, so there is no flash.
-const THEME_SCRIPT = `try{var t=localStorage.getItem("passbook:theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
+// Sets data-theme (and data-demo, for a tab that is in demo mode) before first paint, so there is no flash.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("passbook:theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}try{if(sessionStorage.getItem("passbook:demo")==="1")document.documentElement.setAttribute("data-demo","1")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
+    <html lang="en" data-demo={process.env.NEXT_PUBLIC_DEMO === "true" ? "1" : undefined} className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

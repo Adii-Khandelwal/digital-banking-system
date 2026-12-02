@@ -1,47 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { demoBank, SAMPLE_ACCOUNTS } from "@/lib/demoBank";
-import { setDemo, useDemo } from "@/lib/demoMode";
+import { useDemoActions } from "@/components/DemoBar";
+import { SAMPLE_ACCOUNTS } from "@/lib/demoBank";
+import { DEMO_FORCED } from "@/lib/demoMode";
 import { groupAccount } from "@/lib/money";
 
-/** Clears everything the preview saved on this device, including the remembered account, and goes to the start. */
-function startOverData() {
-  demoBank.reset();
-  try {
-    sessionStorage.removeItem("passbook:demo:account");
-  } catch {}
-}
-
-export function startOver() {
-  startOverData();
-  window.location.assign("/");
-}
-
-/** Switches the demo on for this tab and starts at the beginning. */
-export function tryDemo() {
-  setDemo(true);
-  window.location.assign("/");
-}
-
-/** Switches the demo off again, forgetting what was made in it. */
-export function leaveDemo() {
-  startOverData();
-  setDemo(false);
-  window.location.assign("/");
-}
-
-/** The start page says plainly why this version runs in the browser. Renders nothing when a real bank is connected. */
+/** The start page says plainly what the demo is. CSS shows it only while the demo is on (see DemoBar). */
 export default function DemoNotice() {
-  const demo = useDemo();
-  if (!demo) return null;
+  const { startOver } = useDemoActions();
   return (
     <section className="notice info demo-notice" aria-labelledby="demo-h">
       <p className="notice-label" id="demo-h">
-        Live preview
+        Demo mode
       </p>
       <p>
-        The full bank behind Passbook is not online for this preview, so this version runs inside your browser. Open an account and try all of it: send money, get asked for a code, add money. Nothing is saved: close this tab and everything is gone.
+        {DEMO_FORCED ? "The full bank behind Passbook is not online for this preview, so this version runs inside your browser." : "You are in demo mode, so everything runs inside your browser."} Open an account and try all of it: send money, get asked for
+        a code, add money. Nothing is saved: close this tab and everything is gone.
       </p>
       <p>
         Two accounts are ready to receive money:{" "}

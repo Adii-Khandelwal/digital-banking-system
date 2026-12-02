@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "./api";
-import { isDemo } from "./demoMode";
+import { isDemo, useDemo } from "./demoMode";
 import type { Account } from "./types";
 
 // The preview keeps its own remembered account, so switching between it and a real bank never mixes the two.
@@ -34,6 +34,7 @@ function stored(): string | null {
 /** There is no login in the backend: "signed in" means this browser remembers one account number. */
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State>({ phase: "loading" });
+  const demo = useDemo();
   // The callbacks below read the current account through a ref, so their identity never changes: a page that lists
   // `refresh` in an effect does not re-run it every time the balance updates.
   const current = useRef<State>(state);
@@ -58,9 +59,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const n = stored();
     // Reading browser storage needs the browser, so the first render cannot know; this is the one place it is read.
+    // It runs again when the demo is switched on or off, so the page follows without a reload.
     if (n) void load(n);
     else setState({ phase: "none" });
-  }, [load]);
+  }, [load, demo]);
 
   const open = useCallback(async (n: string) => {
     const account = await api.getAccount(n);

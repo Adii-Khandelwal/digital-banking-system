@@ -2861,25 +2861,114 @@ input[type="search"]::-webkit-search-decoration {
   appearance: none;
 }
 
-/* ---------- Live preview: why this version runs in the browser ---------- */
+/* ---------- Demo mode: a strip at the top of every page while it is on, and on the start page so it can be turned on.
+   `data-demo` on <html> is set before first paint (app/layout.tsx), so what shows never flashes. ---------- */
 .demo-bar {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px 16px;
-  margin: 0;
-  padding: 4px var(--gutter);
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--rule);
+  gap: 0 12px;
+  min-height: 44px;
+  padding: 0 var(--gutter);
+  background: var(--brass-100);
+  border-bottom: 1px solid var(--brass-500);
   color: var(--ink);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+html[data-demo="1"] .demo-bar,
+.demo-bar.is-home {
+  display: flex;
+}
+
+.demo-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.demo-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.demo-switch:disabled {
+  cursor: default;
+}
+
+.demo-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  background: var(--surface);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.demo-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+html[data-demo="1"] .demo-track {
+  background: var(--solid);
+  border-color: var(--solid);
+}
+
+html[data-demo="1"] .demo-knob {
+  background: var(--on-solid);
+  transform: translateX(20px);
+}
+
+.demo-switch:focus-visible .demo-track {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.demo-bar .on-only {
+  display: none;
+}
+
+html[data-demo="1"] .demo-bar span.on-only {
+  display: inline;
+}
+
+html[data-demo="1"] .demo-bar button.on-only {
+  display: inline-flex;
+}
+
+html[data-demo="1"] .demo-bar .off-only {
+  display: none;
+}
+
+html[data-demo="1"] .not-demo-only {
+  display: none;
 }
 
 .demo-notice {
+  display: none;
   margin-top: 0;
   max-width: 46rem;
   justify-self: center;
+}
+
+html[data-demo="1"] .demo-notice {
+  display: grid;
 }
 
 .demo-notice p {
@@ -2892,4 +2981,9 @@ input[type="search"]::-webkit-search-decoration {
   flex-wrap: wrap;
   gap: 4px 20px;
   margin-top: 6px;
+}
+
+/* the strip is sticky with the bar, so an in-page link has to land below both */
+html[data-demo="1"] [id] {
+  scroll-margin-top: calc(var(--topbar-h) + 68px);
 }

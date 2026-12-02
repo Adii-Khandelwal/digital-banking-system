@@ -21,6 +21,10 @@ export function setDemo(on: boolean) {
     if (on) sessionStorage.setItem(FLAG, "1");
     else sessionStorage.removeItem(FLAG);
   } catch {}
+  if (!DEMO_FORCED) {
+    if (on) document.documentElement.setAttribute("data-demo", "1");
+    else document.documentElement.removeAttribute("data-demo");
+  }
   window.dispatchEvent(new Event(EVENT));
 }
 

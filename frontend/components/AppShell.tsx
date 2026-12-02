@@ -7,8 +7,7 @@ import Icon, { type IconName } from "./Icon";
 import OfflineNotice from "./OfflineNotice";
 import ThemeToggle from "./ThemeToggle";
 import Wordmark from "./Wordmark";
-import { leaveDemo, startOver, tryDemo } from "./DemoNotice";
-import { DEMO_FORCED, useDemo } from "@/lib/demoMode";
+import DemoBar from "./DemoBar";
 import { groupAccount } from "@/lib/money";
 import { useSession } from "@/lib/session";
 
@@ -24,7 +23,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { state, signOut } = useSession();
-  const demo = useDemo();
   const account = state.phase === "ready" ? state.account : null;
   const current = (href: string) => (pathname === href || pathname.startsWith(href + "/") ? "page" : undefined);
   const focus = pathname === "/send"; // sending is a focus task: nothing but the way out
@@ -40,6 +38,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         Skip to the page
       </a>
       <header className="topbar">
+        <DemoBar />
         <div className="topbar-inner">
           <Link href={account ? "/account" : "/"} prefetch={false} className="logo" aria-label="Passbook, home">
             <Wordmark />
@@ -78,28 +77,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {demo ? (
-        <p className="demo-bar">
-          <span>Live preview: the full bank is not online, so this runs in your browser. Nothing is saved: closing this tab clears it.</span>
-          <button type="button" className="text-button" onClick={startOver}>
-            Start over
-          </button>
-          {!DEMO_FORCED && (
-            <button type="button" className="text-button" onClick={leaveDemo}>
-              Leave the demo
-            </button>
-          )}
-        </p>
-      ) : (
-        pathname === "/" && (
-          <p className="demo-bar">
-            <span>Just looking? Try a demo that runs in your browser. Nothing is saved.</span>
-            <button type="button" className="cta cta-quiet" onClick={tryDemo}>
-              Try the demo
-            </button>
-          </p>
-        )
-      )}
       <OfflineNotice />
       <div className="content">
         <ViewTransition default="none" enter="page-in" exit="page-out">
@@ -109,11 +86,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <footer className="site-foot">
           <div className="site-foot-inner">
             <span>Passbook is a practice bank. No real money is used.</span>
-            {!demo && (
-              <Link href="/status" prefetch={false}>
-                Is everything working?
-              </Link>
-            )}
+            <Link href="/status" prefetch={false} className="not-demo-only">
+              Is everything working?
+            </Link>
             <Link href="/terms" prefetch={false}>
               Terms
             </Link>

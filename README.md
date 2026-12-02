@@ -41,7 +41,7 @@
 
 ## Try it in your browser
 
-The backend is six Spring Boot services plus Kafka, Redis and MySQL, which is a lot to keep online for a portfolio. So the front end has a **demo mode**: press **Try the demo** at the top of the start page and a small bank runs inside the browser. Accounts, transfers, the safety check, one-time codes, refunds and top-ups all work, the code appears in a pop-up with a Copy button, and nothing is saved: it all lives in the tab and is gone when you close it.
+The backend is six Spring Boot services plus Kafka, Redis and MySQL, which is a lot to keep online for a portfolio. So the front end has a **demo mode**: flip the **Demo mode** switch at the top of the start page and a small bank runs inside the browser, with a strip across every page saying so. Accounts, transfers, the safety check, one-time codes, refunds and top-ups all work, the code appears in a pop-up with a Copy button, and nothing is saved: it all lives in the tab and is gone when you close it.
 
 **On Vercel:** import the repo, set the root directory to `frontend`, and deploy. With no `GATEWAY_URL` set, the whole site is the demo (no button needed). To get a code asked for, send more than 90% of your balance in one go.
 
