@@ -53,6 +53,7 @@
   --dur-reduced: 80ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --topbar-h: 61px; /* the sticky top bar on the start page: in-page links stop below it */
   --nav-w: 240px;
   --tab-h: 62px;
 }
@@ -263,6 +264,11 @@ a {
 
 .sidebar {
   display: none;
+}
+
+/* An in-page link lands below the sticky bar, with a little air, not under it (lib/glide.ts reads this). */
+[id] {
+  scroll-margin-top: calc(var(--topbar-h) + 24px);
 }
 
 .topbar {
