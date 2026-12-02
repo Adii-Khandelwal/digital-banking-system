@@ -75,7 +75,7 @@ export default function PassbookCard({ number, holder, kind, balance, issued, st
     <section ref={ref} className="passbook" aria-label="Your account" onPointerMove={move} onPointerLeave={leave}>
       <Guilloche variant="band" seed={number} />
       <Guilloche variant="rosette" seed={number} />
-      <div className="foil" style={{ maskImage: engravingUrl("rosette", number, 0.7, 1.4), WebkitMaskImage: engravingUrl("rosette", number, 0.7, 1.4) }}>
+      <div className="foil" aria-hidden="true" style={{ maskImage: engravingUrl("rosette", number, 0.7, 1.4), WebkitMaskImage: engravingUrl("rosette", number, 0.7, 1.4) }}>
         <span className="foil-sheen" />
       </div>
       <Microprint id={`${uid}-mp-top`} className="microprint-top" />

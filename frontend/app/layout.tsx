@@ -9,6 +9,7 @@ const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["300", "400", "500", "
 const display = Newsreader({ subsets: ["latin"], axes: ["opsz"], style: ["normal", "italic"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: "Passbook", template: "%s · Passbook" },
   description: "A demo bank: open an account, send money, add money with Razorpay test mode, and watch each transfer go through its safety check.",
   icons: { icon: "/icon.svg" },

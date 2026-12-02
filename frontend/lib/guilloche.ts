@@ -77,7 +77,7 @@ function band(r: () => number, density: number): Engraving {
 /** Layered epitrochoids: a seal of looped petals. R/r is a whole number, so every curve closes after one turn. */
 function rosette(r: () => number, density: number): Engraving {
   const R = 72;
-  const rr = pick(r, [2, 3, 4, 6, 8, 9, 12] as const);
+  const rr = pick(r, [2, 3, 4, 6, 8, 9] as const);
   const k = (R + rr) / rr;
   const layers = Math.max(3, Math.round(pick(r, [4, 5, 6] as const) * density));
   const petals = R / rr + 1;

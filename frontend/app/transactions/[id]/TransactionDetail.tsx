@@ -270,7 +270,7 @@ function Body({ id, account }: { id: string; account: Account }) {
               {sentence}
             </p>
           )}
-          {holding && mine && <Countdown since={tx.createdAt} seconds={HOLD_SECONDS} label="If it is still held after this, we cancel it and your money comes back" expired="Taking longer than usual. We are checking, and if it cannot finish your money comes back." />}
+          {holding && mine && <Countdown since={tx.createdAt} seconds={HOLD_SECONDS} label="Time left before we cancel it and return your money" expired="Taking longer than usual. We are checking, and if it cannot finish your money comes back." />}
           {failed && (
             <p className={s.sub} role="status">
               Not refreshing right now. This is the last result the bank gave.{" "}
@@ -294,7 +294,7 @@ function Body({ id, account }: { id: string; account: Account }) {
             <Guilloche variant="moire" seed={tx.id} density={0.8} className={s.slipArt} />
             <p className="label">{mine ? "Sent to" : "Received from"}</p>
             <p className={s.slipWho}>{groupAccount(otherNumber)}</p>
-            <p className={`${s.amount}${void_ ? " " + s.void : ""}${done && !mine ? " " + s.in : ""}`}>
+            <p className={`${s.amount}${tx.amount >= 1e6 ? " " + s.long : ""}${void_ ? " " + s.void : ""}${done && !mine ? " " + s.in : ""}`}>
               <Money value={tx.amount} sign={mine ? "-" : "+"} />
             </p>
             <dl className={s.slipFacts}>
@@ -324,7 +324,7 @@ function Body({ id, account }: { id: string; account: Account }) {
             <Microprint id="slip-mp" className={s.slipMicro} />
             {done && (
               <p className={s.stamp} aria-hidden="true">
-                <span>Completed</span>
+                <span>{mine ? "Arrived" : "Received"}</span>
                 <span>{shortDateTime(tx.completedAt)}</span>
               </p>
             )}

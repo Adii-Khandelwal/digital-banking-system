@@ -53,9 +53,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <div className="topbar-end">
             {account && (
               <Link href="/account" prefetch={false} className="acct-chip" aria-label={`Account ${groupAccount(account.accountNumber)}`}>
-                <span className="acct-chip-label">No.</span>
-                <span className="acct-chip-full">{groupAccount(account.accountNumber)}</span>
-                <span className="acct-chip-short">{account.accountNumber.slice(-4)}</span>
+                <span className="acct-chip-box">
+                  <span className="acct-chip-label">No.</span>
+                  <span className="acct-chip-full">{groupAccount(account.accountNumber)}</span>
+                  <span className="acct-chip-short">{account.accountNumber.slice(-4)}</span>
+                </span>
               </Link>
             )}
             {account && !focus && (

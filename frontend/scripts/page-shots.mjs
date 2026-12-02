@@ -20,11 +20,13 @@ const worstAccount = { ...demoAccount, accountHolderName: "Aleksandra Wiśniewsk
 const account = { demo: demoAccount, worst: worstAccount, empty: { ...demoAccount, balance: 0 }, blocked: { ...demoAccount, status: "BLOCKED" } }[dataset];
 
 const tx = (id, status, over = {}) => ({ id, senderAccountNumber: ME, receiverAccountNumber: "112233445566", amount: 500, type: "TRANSFER", status, description: "Rent share", failureReason: null, referenceNumber: "ref-" + id, createdAt: "2026-12-01T18:20:00", completedAt: status === "COMPLETED" ? "2026-12-01T18:20:02" : null, ...over });
+const pad2 = (n) => String(n).padStart(2, "0");
+const ago = (sec) => { const d = new Date(Date.now() - sec * 1000); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
 const demoTx = [
   tx("t-completed", "COMPLETED"),
   tx("t-received", "COMPLETED", { senderAccountNumber: "998877665544", receiverAccountNumber: ME, amount: 2500, description: "", createdAt: "2026-11-30T09:05:00" }),
-  tx("t-verify", "PENDING_VERIFICATION", { amount: 11000, description: "Laptop", createdAt: "2026-11-29T14:00:00" }),
-  tx("t-processing", "PROCESSING", { amount: 75, description: "Lunch", createdAt: "2026-11-29T12:00:00" }),
+  tx("t-verify", "PENDING_VERIFICATION", { amount: 11000, description: "Laptop", createdAt: ago(75) }),
+  tx("t-processing", "PROCESSING", { amount: 75, description: "Lunch", createdAt: ago(28) }),
   tx("t-flagged", "FLAGGED", { amount: 900, description: "Test", failureReason: "Wrong OTP entered - transfer cancelled, account blocked", createdAt: "2026-11-28T14:00:00" }),
 ];
 const worstTx = Array.from({ length: 1000 }, (_, i) => tx("w" + i, ["COMPLETED", "PENDING_VERIFICATION", "FLAGGED", "PROCESSING"][i % 4], { amount: i % 2 ? 99999999.99 : 1, description: i === 0 ? `A very long note ${long} ${long} that goes on and on for two hundred characters of real text people do write` : i % 5 === 0 ? "" : "Note " + i }));

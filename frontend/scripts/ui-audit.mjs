@@ -96,7 +96,7 @@ const browser = await chromium.launch();
 const failures = [];
 for (const name of names) {
   const set = SETS[name];
-  const pages = [["home", "/"], ["account", "/account"], ["send", "/send"], ["add-money", "/add-money"], ["transactions", "/transactions"], ...set.ids.map((s) => [`tx-${s}`, `/transactions/tx-${s}`]), ["status", "/status"], ["terms", "/terms"], ["privacy", "/privacy"]]
+  const pages = [["home", "/"], ["account", "/account"], ["send", "/send"], ["add-money", "/add-money"], ["transactions", "/transactions"], ...set.ids.map((s) => [`tx-${s}`, `/transactions/tx-${s}`]), ["status", "/status"], ["terms", "/terms"], ["privacy", "/privacy"], ["design", "/design"], ["offline", "/offline"], ["not-found", "/no-such-page"]]
     .filter(([, p]) => !set.only || set.only.includes(p));
   for (const [w, h] of VPS) for (const theme of THEMES) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
@@ -113,6 +113,15 @@ for (const name of names) {
         await page.waitForTimeout(700);
         await page.screenshot({ path: `shots/${name}-${label}-${w}-${theme}.png`, fullPage: true });
         for (const p of await page.evaluate(CHECKS, w < 500)) failures.push(`${tag}: ${p}`);
+        // The send review step and the wrong-code state are screens of their own: drive to them and check them too.
+        if (path === "/send" && (await page.getByLabel("Amount", { exact: true }).count())) {
+          await page.getByLabel("Amount", { exact: true }).fill("500");
+          await page.getByLabel(/Account number of the person/).fill(OTHER);
+          await page.getByRole("button", { name: /^Review/ }).click();
+          await page.waitForTimeout(400);
+          await page.screenshot({ path: `shots/${name}-send-review-${w}-${theme}.png`, fullPage: true });
+          for (const p of await page.evaluate(CHECKS, w < 500)) failures.push(`${tag} (review): ${p}`);
+        }
         // 404 from stubbed API on unknown routes is expected noise; real errors only.
         for (const e of errs.filter((e) => !/Failed to load resource/.test(e))) failures.push(`${tag}: console ${e}`);
       } catch (e) { failures.push(`${tag}: run error ${e.message.slice(0, 100)}`); }

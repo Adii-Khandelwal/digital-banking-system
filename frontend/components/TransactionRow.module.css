@@ -2,7 +2,9 @@
 .link {
   display: flex;
   align-items: center;
-  min-height: 0;
+  /* 44px tall to touch, without taking more room in the line */
+  padding: 10px 0;
+  margin: -10px 0;
 }
 
 /* An amount that never moved (failed or refunded) is struck through, so the sign alone is not trusted. */
