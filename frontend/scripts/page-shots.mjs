@@ -1,5 +1,6 @@
 // Screenshots pages against stubbed API data, so no backend is needed.
 // Usage: node scripts/page-shots.mjs <outDir> <demo|worst|empty|blocked> <path> [<path> ...]
+// SIGNED_OUT=1 renders as a new visitor (no remembered account), which is what the start page shows.
 // Needs the dev server on :3000. Writes <outDir>/<dataset>-<path>-<1440|390>-<light|dark>.png (full page) and prints overflow and console errors.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
@@ -42,7 +43,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     await ctx.addInitScript(([t, me, signed]) => {
       localStorage.setItem("passbook:theme", t);
       if (signed) localStorage.setItem("passbook:account", me);
-    }, [theme, ME, true]);
+    }, [theme, ME, process.env.SIGNED_OUT !== "1"]);
     const page = await ctx.newPage();
     page.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && problems.push(`console: ${m.text().slice(0, 120)}`));
     await page.route("**/status/health", (r) => r.fulfill({ json: { checkedAt: new Date().toISOString(), services: ["API gateway", "Account service", "Transaction service", "Payment service", "Notification service", "Fraud detection service"].map((name, i) => ({ name, up: dataset !== "worst" || i !== 4 })) } }));
@@ -63,7 +64,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     for (const p of paths) {
       await page.goto(BASE + p, { waitUntil: "networkidle" });
       await page.waitForTimeout(400);
-      const name = `${dataset}-${p.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "home"}-${w}-${theme}.png`;
+      const name = `${process.env.SIGNED_OUT === "1" ? "out-" : ""}${dataset}-${p.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "home"}-${w}-${theme}.png`;
       await page.screenshot({ path: `${out}/${name}`, fullPage: true });
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 0) problems.push(`overflow ${over}px: ${p} ${w} ${theme} ${dataset}`);
