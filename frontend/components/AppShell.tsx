@@ -1,5 +1,6 @@
 "use client";
 
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Icon, { type IconName } from "./Icon";
@@ -74,7 +75,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <OfflineNotice />
       <div className="content">
-        {children}
+        <ViewTransition default="none" enter="page-in" exit="page-out">
+          {children}
+        </ViewTransition>
 
         <footer className="site-foot">
           <div className="site-foot-inner">

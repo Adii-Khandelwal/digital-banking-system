@@ -2107,7 +2107,11 @@ button {
 }
 
 .chart-title {
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .chart-change {
@@ -2171,8 +2175,8 @@ button {
 
 .chart-line {
   fill: none;
-  stroke: var(--brand);
-  stroke-width: 2px;
+  stroke: var(--teal-700);
+  stroke-width: 1.5px;
   stroke-linejoin: round;
 }
 
@@ -2182,13 +2186,13 @@ button {
 }
 
 .chart-fill-top {
-  stop-color: var(--brand);
-  stop-opacity: 0.2;
+  stop-color: var(--teal-700);
+  stop-opacity: 0.1;
 }
 
 .chart-fill-bottom {
-  stop-color: var(--brand);
-  stop-opacity: 0.02;
+  stop-color: var(--teal-700);
+  stop-opacity: 0;
 }
 
 .chart-dot {
@@ -2226,8 +2230,8 @@ button {
   display: grid;
   gap: 0;
   padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-xs);
   background: var(--surface);
   box-shadow: var(--shadow-2);
   font-size: 0.8125rem;
@@ -2238,10 +2242,10 @@ button {
 }
 
 .chart-tip strong {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums lining-nums;
   font-weight: 500;
   font-size: 0.9375rem;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .chart-tip.left {
@@ -2725,4 +2729,32 @@ button {
   color: var(--ink);
   font-size: 0.9375rem;
   text-align: center;
+}
+
+/* Page changes: a short cross-fade where View Transitions are supported. Opacity only. */
+::view-transition-old(.page-out) {
+  animation: page-fade-out var(--dur-page) var(--ease-out) both;
+}
+
+::view-transition-new(.page-in) {
+  animation: page-fade-in var(--dur-page) var(--ease-out) both;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-out),
+  ::view-transition-new(.page-in) {
+    animation: none;
+  }
 }

@@ -237,7 +237,6 @@ function Body({ id, account }: { id: string; account: Account }) {
   const otherNumber = mine ? tx.receiverAccountNumber : tx.senderAccountNumber;
   const void_ = tx.status === "FLAGGED" || tx.status === "FAILED";
   const blocked = account.status === "BLOCKED";
-  const money = formatMoney(tx.amount);
   const when = tx.completedAt ? "" : `Started ${formatDateTime(tx.createdAt)}`;
   const sentence = statusSentence(tx, mine, blocked);
   const done = tx.status === "COMPLETED";
