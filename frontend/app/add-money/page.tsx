@@ -88,7 +88,8 @@ function Topups({
               date={formatDate(p.createdAt)}
               title={p.description?.trim() || "Added money"}
               sub={p.razorpayPaymentId ? "Card or UPI" : "No payment made"}
-              amount={`${p.status === "COMPLETED" ? "+" : ""}${formatMoney(p.amount)}`}
+              value={p.amount}
+              sign={p.status === "COMPLETED" ? "+" : "none"}
               amountWord={p.status === "COMPLETED" ? "Added" : undefined}
               status={<StatusMark info={paymentStatus(p.status)} />}
               voided={

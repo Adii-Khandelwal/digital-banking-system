@@ -1,149 +1,56 @@
-/* The passbook cover: holder, balance, number, actions. Everything sits above the engraving. */
-.cover {
+/* The stage: the passbook on eight columns, notes on four. */
+.stage {
+  row-gap: 24px;
+  align-items: start;
+}
+
+.card {
+  grid-column: 1 / -1;
+}
+
+.notes {
+  grid-column: 1 / -1;
   display: grid;
-  justify-items: start;
-  padding: 32px 36px;
+  gap: 28px;
+  align-content: start;
 }
 
-.holder {
-  margin: 4px 0 0;
-  font-size: clamp(1.375rem, 4.5vw, 1.875rem);
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.balanceLabel {
-  margin: 28px 0 0;
-}
-
-.cover :global(.balance) {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 24px;
-  margin-top: 8px;
-  max-width: 100%;
-}
-
-.copy {
-  color: var(--on-deep);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .copy:hover {
-    color: var(--warm-tint);
+@media (min-width: 1024px) {
+  .card {
+    grid-column: 1 / span 8;
   }
-}
-
-.state {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 0.9375rem;
-  color: var(--on-deep);
-}
-
-.stateBad {
-  font-weight: 600;
-}
-
-.cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-  max-width: 100%;
-}
-
-.cta :global(.btn) {
-  gap: 8px;
-}
-
-@media (max-width: 639px) {
-  .cover {
-    padding: 26px 22px;
-  }
-  .cta {
-    width: 100%;
-  }
-  .cta :global(.btn) {
-    flex: 1 1 9rem;
+  .notes {
+    grid-column: 9 / span 4;
+    padding-top: 4px;
   }
 }
 
 .coverSkeleton {
   padding: 32px 36px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  height: 280px;
+  height: 300px;
 }
 
-/* Body: chart and activity beside a narrow column. */
-.body {
-  display: grid;
-  gap: 0 48px;
-  margin-top: 8px;
-}
-
-@media (min-width: 1000px) {
-  .body {
-    grid-template-columns: minmax(0, 1fr) 18rem;
-  }
-}
-
-.main {
-  min-width: 0;
-}
-
-.side {
-  min-width: 0;
-}
-
-.chart {
-  margin-top: 24px;
-  padding: 20px 22px 8px;
-}
-
-@media (max-width: 639px) {
-  .chart {
-    padding: 16px 16px 4px;
-  }
-}
-
+/* Figures in a ledger: label over amount, ruled below. */
 .flows {
-  margin: 24px 0 0;
-  padding: 4px 18px;
+  margin: 0;
+  border-top: 3px double var(--rule-strong);
 }
 
 .flows > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-  flex-wrap: wrap;
-  padding: 12px 0;
-  min-height: 48px;
-}
-
-.flows > div + div {
-  border-top: 1px solid var(--line);
-}
-
-.flows dt {
-  font-size: 0.875rem;
-  color: var(--muted);
+  display: grid;
+  gap: 2px;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .flows dd {
   margin: 0;
-  font-weight: 500;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.75rem;
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
@@ -151,29 +58,32 @@
   color: var(--positive);
 }
 
-.again {
+.again h2 {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.again ul {
   list-style: none;
   margin: 0;
-  padding: 4px 0;
+  padding: 0;
 }
 
 .again li + li {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .person {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 60px;
-  padding: 8px 16px;
-  color: var(--text);
-  text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-out);
+  min-height: 56px;
+  padding: 6px 2px;
+  color: var(--ink);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
 .person:focus-visible {
-  outline: 2px solid var(--brand);
   outline-offset: -2px;
 }
 
@@ -184,7 +94,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .person:hover {
-    background: var(--brand-tint);
+    background: var(--teal-100);
   }
 }
 
@@ -192,13 +102,51 @@
   display: grid;
   flex: 1;
   min-width: 0;
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.06em;
   font-weight: 500;
 }
 
 .when {
   font-size: 0.8125rem;
-  font-weight: 400;
   color: var(--muted);
+}
+
+/* Below the stage: chart and activity on eight columns, details on four. */
+.body {
+  display: grid;
+  gap: 0 24px;
+  margin-top: 48px;
+}
+
+@media (min-width: 1024px) {
+  .body {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .main {
+    grid-column: 1 / span 8;
+  }
+  .side {
+    grid-column: 9 / span 4;
+  }
+}
+
+.main,
+.side {
+  min-width: 0;
+}
+
+.chart {
+  padding: 0;
+}
+
+@media (max-width: 1023px) {
+  .side {
+    margin-top: 48px;
+  }
 }
 
 .retry {

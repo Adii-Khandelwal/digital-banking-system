@@ -178,6 +178,7 @@
   --warm-tint: var(--brass-100);
   --font-mono: var(--font-sans);
   --focus: var(--teal-700);
+  --grain-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 * {
@@ -322,7 +323,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   opacity: var(--grain);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: var(--grain-img);
   mix-blend-mode: multiply;
 }
 
@@ -1062,7 +1063,7 @@ button {
   font-weight: 400;
   color: var(--muted);
   position: relative;
-  top: -0.2em; /* raised toward cap height */
+  top: -0.14em; /* raised toward cap height */
 }
 
 .money-sign {
@@ -1127,7 +1128,7 @@ button {
   flex: none;
 }
 
-/* ---------- Statement: a real table on a laptop, stacked rows on a phone ---------- */
+/* ---------- Statement: a ruled passbook page on a laptop, stacked lines on a phone ---------- */
 .ledger-table {
   width: 100%;
   border-collapse: collapse;
@@ -1136,16 +1137,18 @@ button {
 
 .ledger-table th {
   text-align: left;
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: var(--muted);
   padding: 10px 12px;
-  border-bottom: 3px double var(--edge); /* the ruled head of a passbook page */
+  border-bottom: 3px double var(--rule-strong); /* the ruled head of a passbook page */
 }
 
 .ledger-table td {
-  padding: 14px 12px;
-  border-bottom: 1px solid var(--line);
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--rule);
   vertical-align: top;
   transition: background-color var(--dur-fast) var(--ease-out);
 }
@@ -1157,7 +1160,7 @@ button {
 
 /* The pressed scale sits on the row, not the stretched link, so the hit area is kept. */
 .ledger-table tbody tr:has(a.row-link):active {
-  transform: scale(0.97);
+  transform: scale(0.99);
 }
 
 .ledger-table th:first-child,
@@ -1181,15 +1184,44 @@ button {
 
 @media (hover: hover) and (pointer: fine) {
   .ledger-table tbody tr:has(a.row-link):hover td {
-    background: var(--brand-tint);
+    background: var(--teal-100);
   }
   .ledger-table a.row-link:hover {
-    color: var(--text);
+    color: var(--ink);
   }
 }
 
 .ledger-table a.row-link:focus-visible {
   outline-offset: -2px;
+}
+
+.c-details {
+  width: 100%;
+}
+
+.ledger-table td.c-details {
+  padding-right: 0;
+}
+
+.ledger-table td.c-amount {
+  padding-left: 10px;
+}
+
+/* Dotted leader from the words to the figures, as on a printed passbook line. */
+.lead-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lead-line .leader {
+  flex: 1;
+  min-width: 16px;
+  align-self: flex-end;
+  height: 0;
+  margin-bottom: 0.38em;
+  border-bottom: 1.5px dotted var(--rule-strong);
 }
 
 .cell-title {
@@ -1198,22 +1230,29 @@ button {
 }
 
 .cell-sub {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
   margin-top: 2px;
   font-size: 0.8125rem;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
 
+.cell-sub .status {
+  font-size: 0.8125rem;
+}
+
 .cell-date {
   color: var(--muted);
   font-size: 0.9375rem;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .amount {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
   font-weight: 500;
   white-space: nowrap;
   text-align: right;
@@ -1221,6 +1260,11 @@ button {
 
 .amount.in {
   color: var(--positive);
+}
+
+.ledger-table td.c-balance {
+  color: var(--muted);
+  padding-left: 18px;
 }
 
 @media (max-width: 719px) {
@@ -1236,29 +1280,39 @@ button {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "details amount"
-      "date status";
-    gap: 6px 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
+      "date balance";
+    gap: 4px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
   }
   .ledger-table td {
     padding: 0;
     border: 0;
   }
-  .ledger-table .c-details {
+  .ledger-table td.c-details {
     grid-area: details;
+    width: auto;
   }
-  .ledger-table .c-amount {
+  .ledger-table td.c-amount {
     grid-area: amount;
     padding-top: 11px;
   }
-  .ledger-table .c-date {
+  .ledger-table td.c-date {
     grid-area: date;
     align-self: center;
+    font-size: 0.8125rem;
   }
-  .ledger-table .c-status {
-    grid-area: status;
-    justify-self: end;
+  .ledger-table td.c-balance {
+    grid-area: balance;
+    align-self: center;
+    padding: 0;
+    font-size: 0.8125rem;
+  }
+  .ledger-table td.c-balance::before {
+    content: "Balance ";
+  }
+  .ledger-table td.c-amount:last-child {
+    grid-row: 1;
   }
 }
 
@@ -1669,84 +1723,231 @@ button {
   stroke-width: 0.6px;
 }
 
-/* ---------- The passbook: the account's cover, the one bold surface ---------- */
+/* ---------- The passbook: the account's cover, the one bold object ---------- */
 .passbook {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 28px;
+  display: grid;
+  justify-items: start;
+  padding: 34px 40px 30px;
   border-radius: var(--radius-lg);
-  background: var(--brand-deep);
+  background: var(--teal-900);
   color: var(--on-deep);
   box-shadow: var(--shadow-2);
+  --px: 0.12; /* the foil rests off to one side, dim, until a pointer brings it across */
+  --py: 0.5;
 }
 
 /* A brass hairline frame inside the edge, like a stamped cover. */
 .passbook::before {
   content: "";
   position: absolute;
-  inset: 8px;
-  border: 1px solid var(--warm-line);
-  border-radius: calc(var(--radius-lg) - 6px);
-  opacity: 0.55;
+  inset: 11px;
+  border: 1px solid var(--brass-500);
+  border-radius: 6px;
+  opacity: 0.6;
   pointer-events: none;
+}
+
+/* Fine paper grain over the cloth. */
+.passbook::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+  background-image: var(--grain-img);
 }
 
 .passbook > .guilloche-band {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   width: 100%;
   height: 100%;
   color: var(--on-deep);
-  opacity: 0.12;
+  opacity: 0.1;
 }
 
 .passbook > .guilloche-rosette {
   position: absolute;
+  z-index: -2;
+  top: -110px;
+  right: -90px;
+  width: 300px;
+  height: 300px;
+  color: var(--brass-500);
+  opacity: 0.5;
+}
+
+/* The foil: the rosette's lines again, in brass light that slides with the pointer. Transform only. */
+.foil {
+  position: absolute;
   z-index: -1;
-  top: -70px;
-  right: -70px;
-  width: 280px;
-  height: 280px;
-  color: var(--warm-line);
+  top: -110px;
+  right: -90px;
+  width: 300px;
+  height: 300px;
+  overflow: hidden;
+  pointer-events: none;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+}
+
+.foil-sheen {
+  position: absolute;
+  inset: 0 -100% 0 -100%;
+  background: linear-gradient(105deg, transparent 38%, oklch(92% 0.1 88 / 0.9) 50%, transparent 62%);
+  transform: translate3d(calc((var(--px) - 0.5) * 55%), 0, 0);
+  will-change: transform;
+}
+
+.microprint {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  width: calc(100% - 36px);
+  height: 8px;
+  color: var(--brass-500);
   opacity: 0.6;
+  pointer-events: none;
+}
+.microprint-top {
+  top: 1px;
+}
+.microprint-bottom {
+  bottom: 1px;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .passbook {
+    transition: transform var(--dur-slow) var(--ease-out);
+    transform: perspective(1100px) rotateX(calc((var(--py) - 0.5) * -3deg)) rotateY(calc((var(--px) - 0.5) * 4deg));
+  }
 }
 
 @media (max-width: 639px) {
   .passbook {
-    padding: 24px 22px;
+    padding: 30px 24px 26px;
   }
-  .passbook > .guilloche-rosette {
+  .passbook > .guilloche-rosette,
+  .foil {
     top: -90px;
     right: -100px;
-    width: 230px;
-    height: 230px;
+    width: 240px;
+    height: 240px;
+  }
+  .passbook > .guilloche-rosette {
     opacity: 0.4;
   }
 }
 
-.passbook-label,
-.passbook .eyebrow {
+.passbook-kind,
+.passbook-issued {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: var(--on-deep-muted);
-  font-size: 0.875rem;
+}
+
+.passbook-issued {
   font-weight: 500;
+  margin-left: auto;
+  padding-right: 4px;
 }
 
-.passbook-number {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  letter-spacing: 0.06em;
-  color: var(--on-deep-muted);
-}
-
-.passbook .balance,
-.passbook .page-title {
+.passbook-holder {
+  margin: 10px 0 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.375rem, 4.5vw, 1.875rem);
+  font-weight: 400;
   color: var(--on-deep);
 }
 
-.passbook .balance .sym,
-.passbook .balance .paise {
+.passbook-label {
+  margin: 30px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: var(--on-deep-muted);
+}
+
+.passbook .balance {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--on-deep);
+}
+
+.passbook .money-sym,
+.passbook .money-paise {
+  color: var(--on-deep-muted);
+}
+
+.passbook-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 28px;
+  margin-top: 10px;
+  max-width: 100%;
+}
+
+.passbook-number {
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.12em;
+  color: var(--on-deep);
+}
+
+.passbook-copy {
+  color: var(--on-deep);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .passbook-copy:hover {
+    color: var(--brass-100);
+  }
+}
+
+.passbook-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  color: var(--on-deep);
+}
+
+.passbook-state.is-stopped {
+  font-weight: 600;
+}
+
+.passbook-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  .passbook-actions {
+    width: 100%;
+  }
+  .passbook-actions .btn {
+    flex: 1 1 9rem;
+  }
 }
 
 .passbook :focus-visible {
@@ -1757,22 +1958,22 @@ button {
 .passbook .cta {
   background: var(--on-deep);
   border-color: var(--on-deep);
-  color: var(--brand-deep);
+  color: var(--teal-900);
+  box-shadow: none;
 }
 
 .passbook .cta-quiet {
   background: transparent;
   border-color: var(--on-deep-muted);
   color: var(--on-deep);
-  box-shadow: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .passbook .btn:hover:not(:disabled),
   .passbook .cta:hover:not(:disabled) {
-    background: var(--warm-tint);
-    border-color: var(--warm-tint);
-    color: var(--brand-deep);
+    background: var(--brass-100);
+    border-color: var(--brass-100);
+    color: var(--teal-900);
   }
   .passbook .cta-quiet:hover:not(:disabled) {
     background: transparent;
@@ -2245,6 +2446,12 @@ button {
   .success-disc {
     animation: none;
   }
+  .foil-sheen {
+    transform: none;
+  }
+  .passbook {
+    transform: none;
+  }
 }
 
 @media (prefers-contrast: more) {
@@ -2272,16 +2479,71 @@ button {
   }
 }
 
+.print-only {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 16mm 14mm;
+}
+
 @media print {
   .tabbar,
   .topbar,
+  .skip-link,
   .actions,
-  .site-foot {
-    display: none;
+  .site-foot,
+  .no-print,
+  .filter,
+  button,
+  body::before {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+    margin-top: 6mm;
+    font-size: 10pt;
   }
   html,
   body {
     background: #fff;
     color: #000;
+    font-size: 10.5pt;
+  }
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+  .page-title {
+    font-size: 24pt;
+  }
+  .page-lead {
+    color: #333;
+  }
+  .ledger-table {
+    font-size: 9.5pt;
+  }
+  .ledger-table th,
+  .ledger-table td {
+    border-color: #999;
+    color: #000;
+  }
+  .ledger-table tr {
+    break-inside: avoid;
+  }
+  .ledger-table .status,
+  .ledger-table .money-sym,
+  .ledger-table .money-paise,
+  .amount.in,
+  .cell-sub,
+  .cell-date {
+    color: #000;
+  }
+  .lead-line .leader {
+    border-bottom-color: #666;
+  }
+  a {
+    color: #000 !important;
   }
 }
