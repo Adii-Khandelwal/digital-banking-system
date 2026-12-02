@@ -11,6 +11,8 @@ import { Money } from "@/components/Money";
 import Select from "@/components/Select";
 import Steps from "@/components/Steps";
 import TransferDemo from "@/components/landing/TransferDemo";
+import { tryDemo } from "@/components/DemoNotice";
+import { useDemo } from "@/lib/demoMode";
 import { glideToElement } from "@/lib/glide";
 import { CHECK_REASONS } from "@/lib/transferCopy";
 import { api, describeError } from "@/lib/api";
@@ -150,6 +152,7 @@ function Rule({ seed }: { seed: string }) {
 
 export default function Home() {
   const { state } = useSession();
+  const demo = useDemo();
   const [tab, setTab] = useState<"open" | "find">("open");
   const formRef = useRef<HTMLDivElement>(null);
 
@@ -271,6 +274,11 @@ export default function Home() {
               <button type="button" className="text-button" onClick={(e) => goToForm("find", e)}>
                 I have an account
               </button>
+              {!demo && (
+                <button type="button" className="text-button" onClick={tryDemo}>
+                  Try the demo
+                </button>
+              )}
             </div>
           </div>
         </section>

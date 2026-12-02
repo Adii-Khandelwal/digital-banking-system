@@ -20,17 +20,18 @@ import { transactionStatus, transactionSteps, type Step } from "@/lib/status";
 import { CHECK_REASONS, CODE_SECONDS, HOLD_SECONDS, headline, nextLine } from "@/lib/transferCopy";
 import type { Account, Transaction } from "@/lib/types";
 import CodeModal from "@/components/CodeModal";
-import { DEMO } from "@/lib/demoMode";
+import { useDemo } from "@/lib/demoMode";
 import { usePoll } from "@/lib/usePoll";
 import s from "./Transaction.module.css";
 
-// The code is shown on screen in the preview, and in development builds whose backend exposes it (NEXT_PUBLIC_DEV_OTP).
-const SHOW_CODE = DEMO || process.env.NEXT_PUBLIC_DEV_OTP === "true";
+// The code is shown on screen in the demo, and in development builds whose backend exposes it (NEXT_PUBLIC_DEV_OTP).
+const DEV_CODE = process.env.NEXT_PUBLIC_DEV_OTP === "true";
 
 function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => void }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const SHOW_CODE = useDemo() || DEV_CODE;
   const [otp, setOtp] = useState<string | null>(null);
   const [showCode, setShowCode] = useState(false);
   const [shake, setShake] = useState(0);
@@ -47,7 +48,7 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
     return () => {
       live = false;
     };
-  }, [tx.id]);
+  }, [tx.id, SHOW_CODE]);
   const complete = isCompleteOtp(code);
   const money = formatMoney(tx.amount);
 

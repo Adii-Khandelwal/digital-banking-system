@@ -2,21 +2,39 @@
 
 import Link from "next/link";
 import { demoBank, SAMPLE_ACCOUNTS } from "@/lib/demoBank";
-import { DEMO } from "@/lib/demoMode";
+import { setDemo, useDemo } from "@/lib/demoMode";
 import { groupAccount } from "@/lib/money";
 
 /** Clears everything the preview saved on this device, including the remembered account, and goes to the start. */
-export function startOver() {
+function startOverData() {
   demoBank.reset();
   try {
     sessionStorage.removeItem("passbook:demo:account");
   } catch {}
+}
+
+export function startOver() {
+  startOverData();
+  window.location.assign("/");
+}
+
+/** Switches the demo on for this tab and starts at the beginning. */
+export function tryDemo() {
+  setDemo(true);
+  window.location.assign("/");
+}
+
+/** Switches the demo off again, forgetting what was made in it. */
+export function leaveDemo() {
+  startOverData();
+  setDemo(false);
   window.location.assign("/");
 }
 
 /** The start page says plainly why this version runs in the browser. Renders nothing when a real bank is connected. */
 export default function DemoNotice() {
-  if (!DEMO) return null;
+  const demo = useDemo();
+  if (!demo) return null;
   return (
     <section className="notice info demo-notice" aria-labelledby="demo-h">
       <p className="notice-label" id="demo-h">

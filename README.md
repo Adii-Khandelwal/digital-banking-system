@@ -41,14 +41,11 @@
 
 ## Try it in your browser
 
-The backend is six Spring Boot services plus Kafka, Redis and MySQL, which is a lot to keep online for a portfolio. So the front end also has a **preview mode** where a small bank lives in the browser: accounts, transfers, the safety check, one-time codes, refunds and top-ups all work, and nothing is saved: it all lives in the tab and is gone when you close it. The one-time code is shown on screen in a pop-up with a Copy button. A banner on the start page says so.
+The backend is six Spring Boot services plus Kafka, Redis and MySQL, which is a lot to keep online for a portfolio. So the front end has a **demo mode**: press **Try the demo** at the top of the start page and a small bank runs inside the browser. Accounts, transfers, the safety check, one-time codes, refunds and top-ups all work, the code appears in a pop-up with a Copy button, and nothing is saved: it all lives in the tab and is gone when you close it.
 
-```bash
-cd frontend && npm install
-NEXT_PUBLIC_DEMO=true npm run dev      # open http://localhost:3000
-```
+**On Vercel:** import the repo, set the root directory to `frontend`, and deploy. With no `GATEWAY_URL` set, the whole site is the demo (no button needed). To get a code asked for, send more than 90% of your balance in one go.
 
-**On Vercel:** import the repo, set the root directory to `frontend`, and deploy. With no `GATEWAY_URL` set, the build switches to preview mode by itself. To see a code requested, send more than 90% of your balance in one go.
+To run the front end alone, `cd frontend && npm install && npm run dev`, then press the button. `NEXT_PUBLIC_DEMO=true` makes a build demo-only.
 
 ## What is inside
 
