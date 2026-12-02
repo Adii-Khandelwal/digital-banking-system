@@ -3,6 +3,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Adii-Khandelwal/digital-banking-system/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Adii-Khandelwal/digital-banking-system/ci.yml?branch=main&style=flat-square&label=CI"></a>
+  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0c3640?style=flat-square">
   <img alt="Java 17+" src="https://img.shields.io/badge/Java-17%2B-0c3640?style=flat-square&logo=openjdk&logoColor=f2ead6">
   <img alt="Spring Boot 4" src="https://img.shields.io/badge/Spring_Boot-4.1-0c3640?style=flat-square&logo=springboot&logoColor=f2ead6">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-0c3640?style=flat-square&logo=nextdotjs&logoColor=f2ead6">
@@ -22,6 +24,7 @@
 
 <p align="center">
   <a href="#a-look-around">A look around</a> &nbsp;·&nbsp;
+  <a href="#measured">Measured</a> &nbsp;·&nbsp;
   <a href="#how-a-transfer-works">How a transfer works</a> &nbsp;·&nbsp;
   <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
@@ -32,11 +35,18 @@
 <br>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/account-dark.png">
-    <img src="docs/assets/account-light.png" alt="The Passbook account page: an engraved passbook card with the balance, a balance-over-time chart, and recent activity" width="100%">
-  </picture>
+  <img src="docs/assets/demo.gif" alt="Screen recording: opening an account, a normal transfer completing, and a large transfer held for a one-time code before completing" width="100%">
+  <br><sub>A real run against the live stack: a normal transfer, then a large one held for a one-time code.</sub>
 </p>
+
+<table align="center">
+<tr>
+<td align="center" width="25%"><h3>90 ms</h3><sub>median transfer,<br>p95 134 ms</sub></td>
+<td align="center" width="25%"><h3>3 of 10</h3><sub>parallel transfers on ₹100<br>accepted, never overspent</sub></td>
+<td align="center" width="25%"><h3>6 + 1</h3><sub>Spring Boot services<br>plus a Next.js app</sub></td>
+<td align="center" width="25%"><h3>201</h3><sub>unit tests, CI on<br>every push</sub></td>
+</tr>
+</table>
 
 > [!NOTE]
 > Passbook is a **practice bank**. Balances are numbers in a local database and payments run in Razorpay's test mode, so no real money ever moves. The screenshots use sample data.
@@ -81,6 +91,13 @@ Passbook builds that whole path, end to end, and then makes it readable.
 <br>
 
 ## A look around
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/account-dark.png">
+    <img src="docs/assets/account-light.png" alt="The Passbook account page: an engraved passbook card with the balance, a balance-over-time chart, and recent activity" width="100%">
+  </picture>
+</p>
 
 <table>
 <tr>
@@ -333,11 +350,31 @@ Everything goes through the gateway on `:8080`. The [Postman collection](postman
 
 <br>
 
+## Measured
+
+Numbers from [`docs/bench.mjs`](docs/bench.mjs), run against the full stack on one laptop (Docker for MySQL, Redis and Kafka; all services running locally):
+
+| What | Result |
+| --- | --- |
+| Transfer, request to `COMPLETED` (40 transfers, through the gateway, Kafka saga and fraud check) | **p50 90 ms, p95 134 ms**, all 40 completed |
+| 10 parallel transfers of ₹30 from an account holding ₹100 | **Exactly 3 accepted**, 7 rejected, final balance ₹10 |
+| The same credit event applied 5 times | Credited **once** (₹100 → ₹150) |
+| 40 instant requests at the gateway | 20 served, 20 rejected with `429` (burst limit of 20) |
+
+The service sizes: 6 Spring Boot services (44 Java files, about 2,200 lines), 19 REST endpoints, 9 Kafka topics, and an 11-route Next.js front end (about 5,400 lines of TypeScript, 201 unit tests).
+
+```bash
+node docs/bench.mjs   # needs the stack running; creates throwaway accounts
+node docs/make-demo.mjs   # re-records docs/assets/demo.gif (needs python3 with Pillow)
+```
+
+<br>
+
 ## Testing
 
 ```bash
 cd frontend
-npm test              # 145 unit tests: money, statuses, balance history, contrast of every colour pair
+npm test              # 201 unit tests: money, statuses, balance history, contrast of every colour pair
 npx tsc --noEmit && npm run lint
 node scripts/otp-check.mjs   # drives the one-time code boxes in a real browser (dev server running)
 npm run check:ui      # every page at 1440 and 390 pixels, light and dark, against stubbed data
@@ -362,7 +399,8 @@ The backend flow was exercised end to end against the running services: account 
 │   ├── components/           the design system: passbook card, chart, steps, code boxes
 │   └── lib/                  money, statuses, balance history and their tests
 ├── postman/                  a collection for every API
-├── docs/                     the banner and screenshots used in this README
+├── docs/                     banner, screenshots, demo recording and the scripts that make them
+├── .github/workflows/        CI: front end lint, types and tests; every service compiles
 └── docker-compose.yml        MySQL, Redis, Kafka, Zookeeper
 ```
 
