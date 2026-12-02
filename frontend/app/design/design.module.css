@@ -53,6 +53,7 @@
 
 .swatches code,
 .ratios code {
+  font-family: inherit;
   font-size: 0.8125rem;
   color: var(--muted);
 }

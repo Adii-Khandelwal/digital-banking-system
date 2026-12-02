@@ -4,7 +4,7 @@
 
 .head {
   padding-bottom: 28px;
-  border-bottom: 3px double var(--edge);
+  border-bottom: 3px double var(--rule-strong);
 }
 
 .summary {
@@ -33,7 +33,7 @@
 
 .sec {
   padding-top: 32px;
-  scroll-margin-top: 24px;
+  scroll-margin-top: calc(var(--topbar-h) + 24px);
 }
 
 .sec h2 {
@@ -58,7 +58,23 @@
 
 .body ul {
   margin: 0;
-  padding-left: 1.2em;
+  padding: 0;
+  list-style: none;
+}
+
+.body li {
+  position: relative;
+  padding-left: 22px;
+}
+
+/* A short brass rule instead of a bullet, as in the other lists. */
+.body li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.85em;
+  width: 10px;
+  border-top: 1px solid var(--brass-500);
 }
 
 .body li + li {
@@ -68,7 +84,7 @@
 .other {
   margin: 48px 0 0;
   padding-top: 16px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .other a {
@@ -88,29 +104,34 @@
   .toc {
     display: block;
     position: sticky;
-    top: 32px;
+    top: calc(var(--topbar-h) + 24px);
     align-self: start;
     margin-top: 32px;
   }
   .tocHead {
     margin: 0 0 6px;
-    font-size: 0.8125rem;
-    font-weight: 500;
+    padding-bottom: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
     color: var(--muted);
+    border-bottom: 1px solid var(--rule-strong);
   }
   .toc ol {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-left: 1px solid var(--line);
+    border-left: 0;
   }
   .toc a {
     display: flex;
     align-items: center;
     min-height: 44px;
     padding-left: 14px;
-    margin-left: -1px;
+    padding-left: 12px;
     border-left: 2px solid transparent;
+    border-bottom: 1px solid var(--rule);
     color: var(--muted);
     font-size: 0.9375rem;
   }

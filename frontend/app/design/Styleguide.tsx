@@ -159,7 +159,9 @@ export default function Styleguide() {
         <h2 id="tok-h" className="label">Space, radius, elevation</h2>
         <div className={s.tokens}>
           {[4, 8, 12, 16, 24, 32, 48, 64].map((n) => (
-            <span key={n} className={s.space} style={{ width: n, height: n }} title={`${n}px`} />
+            <span key={n} className={s.space} style={{ width: n, height: n }}>
+              <span className="sr-only">{n}px</span>
+            </span>
           ))}
         </div>
         <div className={s.tokens}>

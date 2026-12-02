@@ -1,118 +1,89 @@
+.layout {
+  align-items: start;
+}
+
+.main {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .main {
+    grid-column: 1 / span 8;
+  }
+}
+
+/* The answer to the question, in words, before the detail. */
 .sum {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 14px 18px;
-  margin-top: 28px;
-  padding: 20px;
-}
-
-.sum > button {
-  grid-column: 1 / -1;
-  justify-self: start;
-}
-
-.pending,
-.stop {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px dashed var(--edge);
-}
-
-.stop {
-  border: 2px solid var(--attention);
-  background: var(--attention-bg);
-  position: relative;
-}
-
-.stop::before,
-.stop::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 20px;
-  height: 2.5px;
-  border-radius: 2px;
-  background: var(--attention);
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.stop::after {
-  transform: translate(-50%, -50%) rotate(-45deg);
+  justify-items: start;
+  gap: 6px;
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 3px double var(--rule-strong);
 }
 
 .summary {
   margin: 0;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.5rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-}
-
-.bad .summary {
-  color: var(--attention);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
 .when {
-  margin: 2px 0 0;
-  font-size: 0.875rem;
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
   color: var(--muted);
 }
 
 .list {
   list-style: none;
-  margin: 16px 0 0;
-  padding: 0 20px;
+  margin: 28px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-strong);
 }
 
 .list li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
   min-height: 64px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
 }
 
-.list li:last-child {
-  border-bottom: 0;
+.list :global(.leader) {
+  flex: 1;
+  min-width: 16px;
+  align-self: flex-start;
+  margin-top: 0.8em;
+  border-bottom: 1.5px dotted var(--rule-strong);
+}
+
+.list :global(.status) {
+  margin-top: 1px;
 }
 
 .name {
-  font-weight: 600;
+  font-size: 1.0625rem;
+  font-weight: 500;
 }
 
 .role {
   display: block;
   font-weight: 400;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--muted);
 }
 
 .skel {
   min-height: 64px;
   padding: 20px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.skel:last-child {
-  border-bottom: 0;
+  border-bottom: 1px solid var(--rule);
 }
 
 .note {
-  margin-top: 16px;
-}
-
-@media (min-width: 640px) {
-  .sum {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: 24px;
-  }
-  .sum > button {
-    grid-column: auto;
-  }
+  margin-top: 24px;
 }
