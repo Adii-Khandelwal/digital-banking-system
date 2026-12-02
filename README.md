@@ -41,7 +41,7 @@
 
 ## Try it in your browser
 
-The backend is six Spring Boot services plus Kafka, Redis and MySQL, which is a lot to keep online for a portfolio. So the front end also has a **preview mode** where a small bank lives in the browser: accounts, transfers, the safety check, one-time codes, refunds and top-ups all work, and everything is saved in `localStorage`. A banner on the start page says so.
+The backend is six Spring Boot services plus Kafka, Redis and MySQL, which is a lot to keep online for a portfolio. So the front end also has a **preview mode** where a small bank lives in the browser: accounts, transfers, the safety check, one-time codes, refunds and top-ups all work, and nothing is saved: it all lives in the tab and is gone when you close it. The one-time code is shown on screen in a pop-up with a Copy button. A banner on the start page says so.
 
 ```bash
 cd frontend && npm install

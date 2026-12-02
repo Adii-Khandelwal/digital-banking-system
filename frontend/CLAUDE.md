@@ -7,7 +7,7 @@ Standing rules for the Next.js app in this folder. It is the front end for the S
 - Next.js App Router, React 19, TypeScript, plain CSS tokens in `app/globals.css`. No UI library, no Tailwind. Add a dependency only when nothing in the repo or the platform does the job.
 - The browser talks only to this app. `next.config.ts` forwards `/api/*` to the gateway (`GATEWAY_URL`, default `http://localhost:8080`), so there is no CORS to configure.
 - There is no login in the backend. "Signed in" means this browser remembers one account number (`passbook:account`, see `lib/session.tsx`).
-- Preview mode (`NEXT_PUBLIC_DEMO=true`, set automatically on a Vercel build with no `GATEWAY_URL`): `lib/api.ts` answers from `lib/demoBank.ts`, a small bank kept in `localStorage`, so the app works with no backend. `components/DemoNotice.tsx` and the bar in `AppShell` say so. Keep `demoBank` in step with the backend rules above; its tests are in `lib/demoBank.test.ts`.
+- Preview mode (`NEXT_PUBLIC_DEMO=true`, set automatically on a Vercel build with no `GATEWAY_URL`): `lib/api.ts` answers from `lib/demoBank.ts`, a small bank kept in `sessionStorage` (gone when the tab closes), so the app works with no backend. A held transfer's code is shown in `components/CodeModal.tsx` (preview, or `NEXT_PUBLIC_DEV_OTP=true` against a backend that exposes it). `components/DemoNotice.tsx` and the bar in `AppShell` say so. Keep `demoBank` in step with the backend rules above; its tests are in `lib/demoBank.test.ts`.
 - `lib/` holds the pure logic (money, status, otp, api, search) and its tests. Components stay thin.
 
 ## Backend facts the UI depends on

@@ -79,7 +79,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {DEMO && (
         <p className="demo-bar">
-          <span>Live preview: the full bank is not online, so this runs in your browser and keeps everything on this device.</span>
+          <span>Live preview: the full bank is not online, so this runs in your browser. Nothing is saved: closing this tab clears it.</span>
           <button type="button" className="text-button" onClick={startOver}>
             Start over
           </button>

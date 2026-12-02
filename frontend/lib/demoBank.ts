@@ -251,9 +251,9 @@ export function createDemoBank(store: Store, clock: () => number = Date.now) {
 }
 
 const browserStore: Store = {
-  get: () => localStorage.getItem("passbook:demo:db"),
-  set: (v) => localStorage.setItem("passbook:demo:db", v),
-  remove: () => localStorage.removeItem("passbook:demo:db"),
+  get: () => sessionStorage.getItem("passbook:demo:db"),
+  set: (v) => sessionStorage.setItem("passbook:demo:db", v),
+  remove: () => sessionStorage.removeItem("passbook:demo:db"),
 };
 /** Falls back to memory when the browser blocks storage (private windows), so the preview still works for the visit. */
 let memory: string | null = null;

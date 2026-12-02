@@ -6,6 +6,8 @@ import { isDemo } from "./demoMode";
 import type { Account } from "./types";
 
 // The preview keeps its own remembered account, so switching between it and a real bank never mixes the two.
+// The preview forgets everything when the tab closes, so it remembers its account in session storage, not local storage.
+const box = () => (isDemo() ? sessionStorage : localStorage);
 const keyName = () => (isDemo() ? "passbook:demo:account" : "passbook:account");
 
 type State = { phase: "loading" } | { phase: "none" } | { phase: "error" } | { phase: "ready"; account: Account };
@@ -23,7 +25,7 @@ const Ctx = createContext<Session | null>(null);
 
 function stored(): string | null {
   try {
-    return localStorage.getItem(keyName());
+    return box().getItem(keyName());
   } catch {
     return null;
   }
@@ -46,7 +48,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       // 404/500 from the account service means the number is not (or no longer) an account.
       if (e instanceof ApiError && e.status !== 0) {
         try {
-          localStorage.removeItem(keyName());
+          box().removeItem(keyName());
         } catch {}
         setState({ phase: "none" });
       } else setState({ phase: "error" });
@@ -55,7 +57,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const n = stored();
-    // Reading localStorage needs the browser, so the first render cannot know; this is the one place it is read.
+    // Reading browser storage needs the browser, so the first render cannot know; this is the one place it is read.
     if (n) void load(n);
     else setState({ phase: "none" });
   }, [load]);
@@ -63,7 +65,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const open = useCallback(async (n: string) => {
     const account = await api.getAccount(n);
     try {
-      localStorage.setItem(keyName(), account.accountNumber);
+      box().setItem(keyName(), account.accountNumber);
     } catch {}
     setState({ phase: "ready", account });
   }, []);
@@ -76,7 +78,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(() => {
     try {
-      localStorage.removeItem(keyName());
+      box().removeItem(keyName());
     } catch {}
     setState({ phase: "none" });
   }, []);
@@ -95,6 +97,6 @@ export function useSession(): Session {
 /** For a freshly created account: remember it without a second request. */
 export function rememberAccount(a: Account) {
   try {
-    localStorage.setItem(keyName(), a.accountNumber);
+    box().setItem(keyName(), a.accountNumber);
   } catch {}
 }

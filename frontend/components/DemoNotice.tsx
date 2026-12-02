@@ -9,7 +9,7 @@ import { groupAccount } from "@/lib/money";
 export function startOver() {
   demoBank.reset();
   try {
-    localStorage.removeItem("passbook:demo:account");
+    sessionStorage.removeItem("passbook:demo:account");
   } catch {}
   window.location.assign("/");
 }
@@ -23,8 +23,7 @@ export default function DemoNotice() {
         Live preview
       </p>
       <p>
-        The full bank behind Passbook is not online for this preview, so this version runs inside your browser and keeps everything on this device. Open an account and try all of it: send money, get asked for a code, add money. Nothing is sent
-        anywhere.
+        The full bank behind Passbook is not online for this preview, so this version runs inside your browser. Open an account and try all of it: send money, get asked for a code, add money. Nothing is saved: close this tab and everything is gone.
       </p>
       <p>
         Two accounts are ready to receive money:{" "}
@@ -34,7 +33,7 @@ export default function DemoNotice() {
             {a.accountHolderName}, <span className="num">{groupAccount(a.accountNumber)}</span>
           </span>
         ))}
-        . To see a code requested, send more than nine tenths of your balance in one go.
+        . To get asked for a code, send more than nine tenths of your balance in one go. The code appears on screen, with a button to copy it.
       </p>
       <p className="demo-actions">
         <button type="button" className="text-button" onClick={startOver}>
