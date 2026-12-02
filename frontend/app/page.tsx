@@ -7,6 +7,7 @@ import BalanceChart from "@/components/BalanceChart";
 import Field from "@/components/Field";
 import Guilloche, { Microprint } from "@/components/Guilloche";
 import { Money } from "@/components/Money";
+import Select from "@/components/Select";
 import Steps from "@/components/Steps";
 import TransferDemo from "@/components/landing/TransferDemo";
 import { glideToElement } from "@/lib/glide";
@@ -64,16 +65,7 @@ function OpenAccount() {
         <Field label="Phone" type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} error={errors.phone} autoComplete="tel" />
       </div>
       <div className="form-row two">
-        <div className="field">
-          <label htmlFor="type">Account type</label>
-          <select id="type" value={f.type} onChange={set("type")}>
-            {TYPES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select label="Account type" value={f.type} onChange={(v) => setF({ ...f, type: v as AccountType })} options={TYPES} disabled={busy} />
         <Field label="First deposit" prefix="₹" inputMode="decimal" value={f.deposit} onChange={set("deposit")} error={errors.deposit} hint="Practice money, nothing real." />
       </div>
       {formError && (

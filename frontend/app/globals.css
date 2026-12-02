@@ -883,7 +883,7 @@ button {
 }
 
 .field input,
-.field select {
+.select-btn {
   width: 100%;
   min-height: 52px;
   padding: 0 14px;
@@ -900,16 +900,84 @@ button {
 
 @media (hover: hover) and (pointer: fine) {
   .field input:hover:not(:disabled, :focus),
-  .field select:hover:not(:disabled, :focus) {
+  .select-btn:hover:not(:disabled, :focus-visible) {
     border-color: var(--text);
   }
 }
 
-.field select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%236f8077' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  padding-right: 40px;
+/* ---------- Select: a listbox in the page's own material ---------- */
+.select {
+  position: relative;
+}
+
+.select-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-btn:disabled {
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.select-chevron {
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.select-btn[aria-expanded="true"] .select-chevron {
+  transform: rotate(180deg);
+}
+
+.select-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+}
+
+.select-list.above {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.select-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--radius-xs);
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+
+.select-list li.is-active {
+  background: var(--teal-100);
+}
+
+.select-list li[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.select-check {
+  width: 14px;
+  flex: none;
+  color: var(--brass-text);
 }
 
 .field input::placeholder {
@@ -918,7 +986,7 @@ button {
 }
 
 .field input:focus-visible,
-.field select:focus-visible {
+.select-btn:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 0;
   border-color: var(--brand);
@@ -2761,4 +2829,19 @@ button {
   ::view-transition-new(.page-in) {
     animation: none;
   }
+}
+
+/* Browser extras that would break the material: autofill colours and the search box's own clear button. */
+.field input:-webkit-autofill,
+.field input:-webkit-autofill:focus,
+.filter .search input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  box-shadow: 0 0 0 100px var(--surface) inset;
+}
+
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
 }

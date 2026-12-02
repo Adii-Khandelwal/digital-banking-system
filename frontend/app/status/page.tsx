@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import SuccessMark from "@/components/SuccessMark";
 import PageTitle from "@/components/PageTitle";
 import { Mark } from "@/components/StatusMark";
 import Skeleton from "@/components/Skeleton";
@@ -50,55 +49,65 @@ export default function StatusPage() {
   const bad = failed || (!!data && !allOk);
   const summary = failed || (data && !connected) ? "We cannot connect right now" : data ? (allOk ? "Everything is working" : "Some things are not available right now") : "Checking";
 
+  const tone = !data && !failed ? "muted" : bad ? "alert" : "positive";
+  const word = !data && !failed ? "Checking" : bad ? "Not available" : "Working";
+  const glyph = !data && !failed ? "waiting" : bad ? "stopped" : "done";
+
   return (
-    <main id="main" className="page page-narrow">
-      <PageTitle>Is everything working?</PageTitle>
-      <p className="page-lead">We check every part of the bank when this page opens and each time you press the button.</p>
+    <main id="main" className="page">
+      <div className={`grid ${s.layout}`}>
+        <div className={s.main}>
+          <PageTitle>Is everything working?</PageTitle>
+          <p className="page-lead">We check every part of the bank when this page opens and each time you press the button.</p>
 
-      <section className={`panel ${s.sum}${bad ? " " + s.bad : ""}`} aria-live="polite">
-        {!data && !failed ? <span className={s.pending} aria-hidden="true" /> : bad ? <span className={s.stop} aria-hidden="true" /> : <SuccessMark size={48} label="All good" />}
-        <div>
-          <p className={s.summary}>{summary}</p>
-          <p className={s.when}>{data && !failed ? `Last checked at ${new Date(data.checkedAt).toLocaleTimeString("en-IN")}` : failed ? "Not checked yet" : "One moment"}</p>
-        </div>
-        <button type="button" className="cta cta-quiet" onClick={() => void check()} disabled={busy}>
-          {busy ? "Checking…" : "Check again"}
-        </button>
-      </section>
+          <section className={s.sum} aria-live="polite">
+            <p className={`status tone-${tone}`}>
+              <Mark shape={glyph} />
+              {word}
+            </p>
+            <p className={s.summary}>{summary}.</p>
+            <p className={s.when}>{data && !failed ? `Last checked at ${new Date(data.checkedAt).toLocaleTimeString("en-IN")}` : failed ? "Not checked yet" : "One moment"}</p>
+            <button type="button" className="cta cta-quiet" onClick={() => void check()} disabled={busy}>
+              {busy ? "Checking…" : "Check again"}
+            </button>
+          </section>
 
-      {bad && (
-        <div className={`notice alert ${s.note}`} role="alert">
-          <p className="notice-label">{failed || !connected ? "We cannot reach the bank" : "Some features will not work yet"}</p>
-          <p>{failed || !connected ? "We could not reach the bank, so we do not know what is working. Check your connection, wait a minute and press Check again." : "Anything marked Not available may fail or wait. Try again in a few minutes."}</p>
-        </div>
-      )}
-
-      {!data && !failed && (
-        <div role="status" aria-label="Checking" className={`panel ${s.list}`}>
-          {Array.from({ length: AREAS.length }, (_, i) => (
-            <div key={i} className={s.skel}>
-              <Skeleton w="45%" h={22} />
+          {bad && (
+            <div className={`notice alert ${s.note}`} role="alert">
+              <p className="notice-label">{failed || !connected ? "We cannot reach the bank" : "Some features will not work yet"}</p>
+              <p>{failed || !connected ? "We could not reach the bank, so we do not know what is working. Check your connection, wait a minute and press Check again." : "Anything marked Not available may fail or wait. Try again in a few minutes."}</p>
             </div>
-          ))}
-        </div>
-      )}
+          )}
 
-      {data && !failed && (
-        <ul className={`panel ${s.list}`}>
-          {rows.map((r) => (
-            <li key={r.label}>
-              <span className={s.name}>
-                {r.label}
-                <span className={s.role}>{r.about}</span>
-              </span>
-              <span className={`status${r.ok ? "" : " attention"}`}>
-                <Mark shape={r.ok ? "done" : "stopped"} />
-                {r.ok ? "Working" : "Not available"}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+          {!data && !failed && (
+            <div role="status" aria-label="Checking" className={s.list}>
+              {Array.from({ length: AREAS.length }, (_, i) => (
+                <div key={i} className={s.skel}>
+                  <Skeleton w="45%" h={22} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {data && !failed && (
+            <ul className={s.list}>
+              {rows.map((r) => (
+                <li key={r.label}>
+                  <span className={s.name}>
+                    {r.label}
+                    <span className={s.role}>{r.about}</span>
+                  </span>
+                  <span className="leader" aria-hidden="true" />
+                  <span className={`status tone-${r.ok ? "positive" : "alert"}`}>
+                    <Mark shape={r.ok ? "done" : "stopped"} />
+                    {r.ok ? "Working" : "Not available"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </main>
   );
 }

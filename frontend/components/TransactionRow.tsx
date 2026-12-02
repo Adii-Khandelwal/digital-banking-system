@@ -85,11 +85,11 @@ export function LedgerRow({
       <td className="c-details">
         <div className="lead-line">
           {href ? (
-            <Link href={href} prefetch={false} className={`row-link cell-title ${styles.link}`} title={title}>
+            <Link href={href} prefetch={false} className={`row-link cell-title ${styles.link}`}>
               <span className={styles.clamp}>{title}</span>
             </Link>
           ) : (
-            <span className={`cell-title ${styles.clamp}`} title={title}>
+            <span className={`cell-title ${styles.clamp}`}>
               {title}
             </span>
           )}
