@@ -76,10 +76,10 @@ class Canvas:
             f'<rect x="{x + w / 2 - lw / 2}" y="{y + 4}" width="{lw}" height="12" rx="2" fill="{t["paper"]}"/>'
             + self.text(x + w / 2, y + 13, label, 7, 500, MONO, t["muted"], "middle", "0.14em"))
 
-    def arrow(self, d, kind="muted", dashed=False, start=False, end=True):
+    def arrow(self, d, kind="muted", dashed=False, start=False, end=True, head="filled"):
         t, s = self.t, self.slug
         color = {"muted": t["muted"], "link": t["link"], "accent": t["accent"]}[kind]
-        mk = {"muted": "arrow", "link": "arrow-link", "accent": "arrow-accent"}[kind]
+        mk = "arrow-open" if head == "open" else {"muted": "arrow", "link": "arrow-link", "accent": "arrow-accent"}[kind]
         dash = ' stroke-dasharray="4,3"' if dashed else ""
         ms = f' marker-start="url(#{s}-{mk})"' if start else ""
         me = f' marker-end="url(#{s}-{mk})"' if end else ""
@@ -91,6 +91,9 @@ class Canvas:
         x0 = {"middle": x - w / 2, "start": x - 4, "end": x - w + 4}[anchor]
         self.labels.append(f'<rect x="{x0:.1f}" y="{y - 9}" width="{w:.1f}" height="12" rx="2" fill="{self.t["paper"]}"/>'
                            + self.text(x, y, s, 8, 400, MONO, self.t["muted"], anchor, "0.06em"))
+
+    def note(self, x, y, s, anchor="middle"):
+        self.labels.append(self.text(x, y, s, 8, 400, MONO, self.t["muted"], anchor, "0.06em"))
 
     def node(self, x, y, w, h, tag, name, sub, kind="std", center=True, name_y=None, sub_y=None):
         t = self.t
@@ -145,9 +148,57 @@ class Canvas:
                                   f'<polygon points="0 0, 8 3, 0 6" fill="{color}"/></marker>')
         return (f'<svg viewBox="0 0 {self.w} {self.h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="{s}-title {s}-desc">'
                 f'<title id="{s}-title">{escape(self.title)}</title><desc id="{s}-desc">{escape(self.desc)}</desc>'
-                f'<defs>{mk("arrow", t["muted"])}{mk("arrow-link", t["link"])}{mk("arrow-accent", t["accent"])}</defs>'
+                f'<defs><marker id="{s}-arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto-start-reverse"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="{t["muted"]}" stroke-width="1.2"/></marker>{mk("arrow", t["muted"])}{mk("arrow-link", t["link"])}{mk("arrow-accent", t["accent"])}</defs>'
                 f'<rect width="100%" height="100%" fill="{t["paper"]}"/>'
                 + "".join(self.zones + self.arrows + self.labels + self.nodes + self.misc) + "</svg>")
+
+
+# ------------------------------------------------------------------ 0. one transfer, in time order
+def sequence(theme, slug):
+    c = Canvas(slug, theme, 960, 704, "How a transfer works",
+               "You send money to the transaction service, which sets it aside and asks the fraud check. A clean check credits the receiver at once; an unusual transfer waits for a one-time code, then credits the receiver. A wrong code refunds the sender and blocks the account.")
+    t = c.t
+    X = {"you": 120, "txn": 360, "acc": 600, "fraud": 840}
+    for x in X.values():
+        c.zones.append(f'<line x1="{x}" y1="88" x2="{x}" y2="568" stroke="{t["ink"]}" stroke-opacity="0.30" stroke-width="1" stroke-dasharray="3,4"/>')
+    # frame for the one branch: drawn before the messages so lines sit on top
+    c.zones.append(f'<rect x="48" y="264" width="864" height="304" rx="4" fill="{t["ink"]}" fill-opacity="0.03" stroke="{t["ink"]}" stroke-opacity="0.22" stroke-width="1"/>'
+                   f'<rect x="48" y="264" width="40" height="16" rx="2" fill="{t["paper"]}" stroke="{t["ink"]}" stroke-opacity="0.22" stroke-width="1"/>'
+                   + c.text(68, 276, "ALT", 8, 500, MONO, t["muted"], "middle", "0.12em")
+                   + f'<line x1="56" y1="392" x2="904" y2="392" stroke="{t["ink"]}" stroke-opacity="0.20" stroke-width="1" stroke-dasharray="4,3"/>')
+    c.misc.append(c.text(136, 300, "[looks normal]", 8, 400, MONO, t["muted"], ls="0.04em"))
+    c.misc.append(c.text(136, 416, "[looks unusual]", 8, 400, MONO, t["muted"], ls="0.04em"))
+
+    def msg(y, a, b, text, kind="call", lx=None):
+        x1, x2 = X[a], X[b]
+        if kind == "call":
+            c.arrow(f"M{x1},{y} H{x2}", "link")
+        elif kind == "return":
+            c.arrow(f"M{x1},{y} H{x2}", "muted", dashed=True)
+        elif kind == "event":
+            c.arrow(f"M{x1},{y} H{x2}", "muted", dashed=True, head="open")
+        else:
+            c.arrow(f"M{x1},{y} H{x2}", "accent")
+        c.note(lx if lx is not None else (x1 + x2) / 2, y - 8, text)
+
+    msg(136, "you", "txn", "SEND 500")
+    msg(168, "txn", "acc", "TAKE 500")
+    msg(200, "txn", "you", "PROCESSING", "return")
+    msg(232, "txn", "fraud", "CHECK", "event", lx=720)
+    msg(332, "fraud", "txn", "CLEAN", "event", lx=720)
+    msg(364, "txn", "acc", "CREDIT ONCE", "credit")
+    msg(448, "fraud", "txn", "NEEDS CODE", "event", lx=720)
+    msg(480, "txn", "you", "ASK FOR CODE", "event")
+    msg(512, "you", "txn", "ENTER CODE")
+    msg(544, "txn", "acc", "CREDIT ONCE", "credit")
+
+    c.node(56, 24, 128, 64, "USER", "You", "the sender")
+    c.node(296, 24, 128, 64, "SERVICE", "Transaction", ":8082 · the saga", "focal")
+    c.node(536, 24, 128, 64, "SERVICE", "Account", ":8081 · balances")
+    c.node(776, 24, 128, 64, "SERVICE", "Fraud check", ":8085 · 3 rules")
+    c.callout(48, 604, ["A wrong code refunds the sender and blocks the account."])
+    c.legend([("line", "Call", t["link"], False), ("line", "Reply", t["muted"], True), ("line", "Event (hollow head)", t["muted"], True), ("line", "Receiver credited", t["accent"], False)])
+    return c.render()
 
 
 # ------------------------------------------------------------------ 1. system architecture
@@ -272,6 +323,7 @@ def datamodel(theme, slug):
 
 DIAGRAMS = [
     ("architecture", "System design", "How the pieces fit together", architecture, "The browser talks to a gateway. Money moves through Kafka events between services that each own their data."),
+    ("transfer-sequence", "System design", "How a transfer works", sequence, "One transfer in time order: the money is set aside first, then checked, then credited once. A wrong code refunds it."),
     ("transfer-states", "Low-level design", "The life of one transfer", states, "Four states, seven transitions. Each move is a single guarded UPDATE, so a retry or a late result cannot win twice."),
     ("data-model", "Low-level design", "The data model", datamodel, "Three databases, one per service. Services share no tables and no foreign keys."),
 ]
