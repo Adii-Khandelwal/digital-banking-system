@@ -1,3 +1,5 @@
+import { demoBank } from "./demoBank";
+import { isDemo } from "./demoMode";
 import type { Account, CreateAccountInput, Payment, PaymentOrder, Transaction, TransferInput } from "./types";
 
 export class ApiError extends Error {
@@ -35,7 +37,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 const enc = encodeURIComponent;
 
-export const api = {
+const real = {
   createAccount: (b: CreateAccountInput) => request<Account>("/api/v1/accounts", { method: "POST", body: JSON.stringify(b) }),
   getAccount: (n: string) => request<Account>(`/api/v1/accounts/${enc(n)}`),
   transfer: (b: TransferInput) => request<Transaction>("/api/v1/transactions", { method: "POST", body: JSON.stringify(b) }),
@@ -55,3 +57,8 @@ export const api = {
     request<PaymentOrder>("/api/v1/payments/create-order", { method: "POST", body: JSON.stringify(b) }),
   getPayments: (n: string) => request<Payment[]>(`/api/v1/payments/account/${enc(n)}`),
 };
+
+/** In the live preview there is no backend, so every call is answered by the bank that lives in the browser. */
+export const api: typeof real = new Proxy(real, {
+  get: (target, key: keyof typeof real) => (isDemo() ? demoBank[key as keyof typeof demoBank] : target[key]),
+}) as typeof real;

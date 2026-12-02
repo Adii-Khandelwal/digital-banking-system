@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BalanceChart from "@/components/BalanceChart";
+import DemoNotice from "@/components/DemoNotice";
 import Field from "@/components/Field";
 import Guilloche, { Microprint } from "@/components/Guilloche";
 import { Money } from "@/components/Money";
@@ -181,6 +182,7 @@ export default function Home() {
       </section>
 
       <div className={s.body}>
+        <DemoNotice />
         <section className={`grid ${s.open}`} id="open" aria-labelledby="open-h">
           <div className={s.openWords}>
             <h2 id="open-h" className={s.h2}>

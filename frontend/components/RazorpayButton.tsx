@@ -4,6 +4,9 @@
  * Razorpay checkout is the one third party. Nothing is loaded from Razorpay until the reader presses Pay
  * (the same click-to-load idea as a video facade); lib/securityHeaders.ts allows exactly these origins; Privacy says so.
  */
+import { demoBank } from "@/lib/demoBank";
+import { isDemo } from "@/lib/demoMode";
+
 const SRC = "https://checkout.razorpay.com/v1/checkout.js";
 
 interface RazorpayOptions {
@@ -41,6 +44,12 @@ function loadScript(): Promise<void> {
 }
 
 export async function openCheckout(o: { key: string; orderId: string; amountPaise: number; currency: string; description: string; onPaid: () => void; onDismiss: () => void; onFailed: () => void }) {
+  if (isDemo()) {
+    // the preview has no payment window: the visitor "pays" and the money arrives a moment later, as it would
+    demoBank.payOrder(o.orderId);
+    o.onPaid();
+    return;
+  }
   await loadScript();
   if (!window.Razorpay) throw new Error("checkout unavailable");
   const rz = new window.Razorpay({

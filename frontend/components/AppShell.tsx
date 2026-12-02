@@ -7,6 +7,8 @@ import Icon, { type IconName } from "./Icon";
 import OfflineNotice from "./OfflineNotice";
 import ThemeToggle from "./ThemeToggle";
 import Wordmark from "./Wordmark";
+import { startOver } from "./DemoNotice";
+import { DEMO } from "@/lib/demoMode";
 import { groupAccount } from "@/lib/money";
 import { useSession } from "@/lib/session";
 
@@ -75,6 +77,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
+      {DEMO && (
+        <p className="demo-bar">
+          <span>Live preview: the full bank is not online, so this runs in your browser and keeps everything on this device.</span>
+          <button type="button" className="text-button" onClick={startOver}>
+            Start over
+          </button>
+        </p>
+      )}
       <OfflineNotice />
       <div className="content">
         <ViewTransition default="none" enter="page-in" exit="page-out">
@@ -84,9 +94,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <footer className="site-foot">
           <div className="site-foot-inner">
             <span>Passbook is a practice bank. No real money is used.</span>
-            <Link href="/status" prefetch={false}>
-              Is everything working?
-            </Link>
+            {!DEMO && (
+              <Link href="/status" prefetch={false}>
+                Is everything working?
+              </Link>
+            )}
             <Link href="/terms" prefetch={false}>
               Terms
             </Link>
