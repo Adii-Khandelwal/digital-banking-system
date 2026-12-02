@@ -31,6 +31,7 @@
   <a href="#try-it-in-your-browser">Try it</a> &nbsp;·&nbsp;
   <a href="#how-a-transfer-works">How it works</a> &nbsp;·&nbsp;
   <a href="#why-the-money-is-safe">Safety</a> &nbsp;·&nbsp;
+  <a href="#architecture">Design</a> &nbsp;·&nbsp;
   <a href="#run-it">Run it</a> &nbsp;·&nbsp;
   <a href="#measured">Numbers</a>
 </p>
@@ -133,26 +134,34 @@ sequenceDiagram
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    B["Browser"] --> W["Next.js :3000"]
-    W -->|"/api/*"| G["API gateway :8080<br/>rate limit"]
-    G --> ACC["Account :8081"]
-    G --> TXN["Transaction :8082"]
-    G --> PAY["Payment :8083"]
-    TXN <-->|events| K{{"Kafka"}}
-    ACC <-->|events| K
-    PAY -->|events| K
-    K <-->|events| FR["Fraud detection :8085"]
-    K --> NOT["Notification :8084"]
-    TXN --- R[("Redis")]
-    FR --- R
-    G --- R
-    ACC --- DB[("MySQL")]
-    TXN --- DB
-    PAY --- DB
-    RZ["Razorpay"] -.->|signed webhook| PAY
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.svg">
+    <img src="docs/diagrams/architecture-light.svg" alt="System architecture: a Next.js app calls an API gateway, which routes to account, transaction and payment services. The services, a fraud check and a notification service exchange events through Kafka, and each service owns its own MySQL schema." width="100%">
+  </picture>
+</p>
+
+## Under the hood
+
+Every transfer moves through four states, and each move is a single guarded `UPDATE`, which is why a late fraud result or a double-click can never win twice.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/transfer-states-dark.svg">
+    <img src="docs/diagrams/transfer-states-light.svg" alt="State machine of a transfer: PROCESSING goes to COMPLETED on a clean check, to PENDING_VERIFICATION when the transfer looks unusual, or to FLAGGED when the check never answers within 90 seconds. PENDING_VERIFICATION goes to COMPLETED on the right code, or to FLAGGED on a wrong code or after 6 minutes." width="100%">
+  </picture>
+</p>
+
+Each service owns its own database. Nothing joins across them: a transfer or a payment points at an account by its number and follows it through events.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/data-model-dark.svg">
+    <img src="docs/diagrams/data-model-light.svg" alt="Data model: transactions, accounts plus processed_events, and payments, in three separate databases, linked only by account number." width="100%">
+  </picture>
+</p>
+
+<sub>Drawn from the code with `python3 docs/make-diagrams.py` (light and dark, in the app's own colours).</sub>
 
 ## Run it
 
