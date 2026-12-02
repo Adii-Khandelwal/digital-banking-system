@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Icon, { type IconName } from "./Icon";
+import OfflineNotice from "./OfflineNotice";
 import ThemeToggle from "./ThemeToggle";
 import Wordmark from "./Wordmark";
 import { groupAccount } from "@/lib/money";
@@ -71,6 +72,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
+      <OfflineNotice />
       <div className="content">
         {children}
 

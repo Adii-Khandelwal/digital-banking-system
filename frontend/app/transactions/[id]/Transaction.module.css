@@ -203,7 +203,7 @@
   line-height: 1.25;
   transform: rotate(-7deg);
   opacity: 0.9;
-  animation: press var(--dur-stamp, 480ms) var(--ease-out) both;
+  animation: press var(--dur-stamp) var(--ease-out) both;
 }
 
 .stamp span:last-child {

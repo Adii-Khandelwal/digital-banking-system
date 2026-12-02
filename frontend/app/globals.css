@@ -66,6 +66,7 @@
   --dur-reveal: 560ms;
   --dur-pulse: 1400ms;
   --dur-reduced: 80ms;
+  --dur-stamp: 480ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
   --topbar-h: 60px; /* the sticky top bar: in-page links stop below it */
@@ -1201,7 +1202,7 @@ button {
 
 /* The pressed scale sits on the row, not the stretched link, so the hit area is kept. */
 .ledger-table tbody tr:has(a.row-link):active {
-  transform: scale(0.99);
+  transform: scale(0.97);
 }
 
 .ledger-table th:first-child,
@@ -2307,9 +2308,7 @@ button {
 }
 
 .empty-state .empty-art {
-  margin: 0 0 6px -12px;
-  max-width: 100%;
-  height: auto;
+  margin: 0 0 10px;
 }
 
 .empty-state-title {
@@ -2335,20 +2334,47 @@ button {
   margin-left: 0;
 }
 
+.empty-seal {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  max-width: 100%;
+}
+
+.empty-seal-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--brass-500);
+  opacity: 0.6;
+}
+
+/* The medallion: a paper disc inside a double brass ring. */
+.empty-seal-disc {
+  position: absolute;
+  width: 58%;
+  height: 58%;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--brass-500), 0 0 0 4px var(--paper), 0 0 0 5px var(--brass-500);
+}
+
+.empty-seal > svg {
+  position: relative;
+}
+
 .empty-art .ea-ink {
-  stroke: var(--brand);
+  stroke: var(--teal-700);
 }
 .empty-art .ea-faint {
-  stroke: var(--edge);
+  stroke: var(--rule-strong);
 }
 .empty-art .ea-warm {
-  stroke: var(--warm-line);
-}
-.empty-art .ea-ground {
-  fill: var(--brand-tint);
+  stroke: var(--brass-text);
 }
 .empty-art .ea-lens {
-  fill: var(--surface);
+  fill: var(--paper);
 }
 
 /* ---------- Success mark ---------- */
@@ -2591,4 +2617,112 @@ button {
   a {
     color: #000 !important;
   }
+}
+
+/* ---------- Pages for the unusual: not found, a fault, no connection ---------- */
+.state-grid {
+  row-gap: 40px;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.state-words {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  max-width: 34rem;
+}
+
+.state-words > p:not(.label) {
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.state-title {
+  font-size: clamp(2.5rem, 1.4rem + 4.6vw, 4.5rem);
+}
+
+.state-art {
+  grid-column: 1 / -1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-width: 360px;
+  width: 100%;
+  color: var(--teal-700);
+}
+
+.state-art > .guilloche {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.38;
+}
+
+.state-seal {
+  position: relative;
+}
+
+.state-micro {
+  bottom: -14px;
+  left: 0;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .state-words {
+    grid-column: 1 / span 6;
+  }
+  .state-art {
+    grid-column: 8 / span 5;
+    max-width: 440px;
+    justify-self: end;
+  }
+}
+
+.state-links {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 3px double var(--rule-strong);
+}
+
+.state-links li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.state-links a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  min-height: 52px;
+  padding: 12px 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.state-links a span {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .state-links a:hover {
+    color: var(--brand);
+  }
+}
+
+.offline-notice {
+  padding: 10px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  background: var(--brass-100);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  text-align: center;
 }
