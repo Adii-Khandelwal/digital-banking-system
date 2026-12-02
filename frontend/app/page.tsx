@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Avatar from "@/components/Avatar";
+import BalanceChart from "@/components/BalanceChart";
 import Field from "@/components/Field";
 import Guilloche from "@/components/Guilloche";
-import LogoMark from "@/components/LogoMark";
 import Steps from "@/components/Steps";
+import TransferDemo from "@/components/landing/TransferDemo";
 import { api, describeError } from "@/lib/api";
 import { digitsOnly, groupAccount, isAccountNumber, parseAmount } from "@/lib/money";
 import { useSession } from "@/lib/session";
@@ -127,72 +127,138 @@ function FindAccount() {
   );
 }
 
-const SAMPLE_STEPS = transactionSteps("PENDING_VERIFICATION");
+const LEDGER = [
+  { label: "Balance before", amount: "₹12,480.50" },
+  { label: "Set aside for account ending 5566", amount: "−₹500.00", out: true },
+  { label: "Left to spend", amount: "₹11,980.50", total: true },
+];
+
+const REFUND_STEPS = transactionSteps("FLAGGED", "The code was wrong, so the transfer was cancelled.");
+
+const TOPUPS = [
+  { at: "2026-11-02T10:00:00", balance: 2000 },
+  { at: "2026-11-09T18:30:00", balance: 1450 },
+  { at: "2026-11-16T09:10:00", balance: 6450 },
+  { at: "2026-11-21T13:45:00", balance: 5200 },
+  { at: "2026-11-28T11:20:00", balance: 12480.5 },
+];
 
 export default function Home() {
   const { state } = useSession();
   const [tab, setTab] = useState<"open" | "find">("open");
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // The closing buttons bring the visitor back to the form, on the right tab, ready to type.
+  const goToForm = (next: "open" | "find") => {
+    setTab(next);
+    const card = cardRef.current;
+    if (!card) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    requestAnimationFrame(() => card.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true }));
+  };
 
   return (
-    <main className={`page ${s.home}`}>
-      <section className={`brand-panel fade-in ${s.hero}`} aria-labelledby="home-h">
-        <Guilloche variant="band" />
-        <Guilloche variant="rosette" />
-        <p className={s.word}>
-          <LogoMark size={26} />
-          <span>Passbook</span>
-        </p>
-        <h1 id="home-h" className={s.title}>
-          Open an account, add money and send it to anyone with an account number.
-        </h1>
-        <p className={s.lead}>It takes a minute. This is a practice bank, so no real money is used.</p>
-      </section>
-
-      <figure className={`${s.example} list-enter`} aria-label="Example of a transfer">
-          <figcaption className={s.exampleHead}>
-            <span className={s.tag}>Example, not a real account</span>
-            <span className={s.balance}>
-              ₹12,480<span className={s.paise}>.50</span>
-            </span>
-            <span className={s.balanceNote}>Balance after the transfer below</span>
-          </figcaption>
-          <div className={s.to}>
-            <Avatar digits="5566" size={36} />
-            <span>
-              Sending <strong className="num">₹11,000</strong> to account ending <span className="mono">5566</span>
-            </span>
-          </div>
-          <Steps steps={SAMPLE_STEPS} />
-      </figure>
-
-      <div className={`card ${s.form} fade-in`}>
-        {state.phase === "ready" && (
-          <p className={s.resume} role="status">
-            Open on this browser: <strong>{state.account.accountHolderName}</strong>, <span className="mono">{groupAccount(state.account.accountNumber)}</span>. <Link href="/account">Go to your account</Link>
-          </p>
-        )}
-        <h2 className={s.formTitle}>{tab === "open" ? "Open your account" : "Open your account with its number"}</h2>
-        <div className="tabs" role="group" aria-label="Choose">
-          <button type="button" aria-pressed={tab === "open"} onClick={() => setTab("open")}>
-            I am new
-          </button>
-          <button type="button" aria-pressed={tab === "find"} onClick={() => setTab("find")}>
-            I have an account
-          </button>
+    <main className={s.home}>
+      <section className={s.hero} aria-labelledby="home-h">
+        <div className={s.cover} aria-hidden="true">
+          <Guilloche variant="band" />
+          <Guilloche variant="rosette" />
         </div>
-        {tab === "open" ? <OpenAccount /> : <FindAccount />}
-      </div>
 
-      <section className={s.rules} aria-labelledby="rules-h">
-        <h2 id="rules-h">When we ask for a code</h2>
-        <p>Before money leaves your account we check the transfer. Most go straight through. If one looks unusual, we ask for a one-time code first, for example when there are:</p>
-        <ul>
-          <li>Many transfers in a short time</li>
-          <li>An amount far above what you usually send</li>
-          <li>A transfer of nearly all of your balance</li>
-        </ul>
-        <p>Enter the code and the transfer goes through. If the code is wrong, the transfer is cancelled, your money comes back and the account is blocked until you contact the bank.</p>
+        <div className={`${s.copy} list-enter`}>
+          <h1 id="home-h" className={s.title}>
+            A bank account you can open in a minute.
+          </h1>
+          <p className={s.lead}>Add money, send it to anyone with an account number and see every step it takes. This is a practice bank, so no real money is used.</p>
+          <a className={s.jump} href="#see-it-work">
+            Watch a transfer go through
+          </a>
+        </div>
+
+        <div className={`card ${s.form}`} ref={cardRef} id="open">
+          {state.phase === "ready" && (
+            <p className={s.resume} role="status">
+              Open on this browser: <strong>{state.account.accountHolderName}</strong>, <span className="mono">{groupAccount(state.account.accountNumber)}</span>. <Link href="/account">Go to your account</Link>
+            </p>
+          )}
+          <h2 className={s.formTitle}>{tab === "open" ? "Open your account" : "Open your account with its number"}</h2>
+          <div className="tabs" role="group" aria-label="Choose">
+            <button type="button" aria-pressed={tab === "open"} onClick={() => setTab("open")}>
+              I am new
+            </button>
+            <button type="button" aria-pressed={tab === "find"} onClick={() => setTab("find")}>
+              I have an account
+            </button>
+          </div>
+          {tab === "open" ? <OpenAccount /> : <FindAccount />}
+        </div>
       </section>
+
+      <div className={s.body}>
+        <TransferDemo />
+
+        <section className={s.point} aria-labelledby="held-h">
+          <div className={s.pointWords}>
+            <h2 id="held-h">Your money is set aside first, then checked</h2>
+            <p>When you send money, it leaves your balance straight away and is held while we check the transfer. It cannot be spent twice, even if you press send twice. Most transfers pass the check in a few seconds.</p>
+          </div>
+          <figure className={s.fragment} aria-label="Example of money set aside">
+            <figcaption className={s.fragmentTag}>Example</figcaption>
+            <dl className={s.ledger}>
+              {LEDGER.map((r) => (
+                <div key={r.label} className={r.total ? s.total : undefined}>
+                  <dt>{r.label}</dt>
+                  <dd className={`mono${r.out ? " " + s.out : ""}`}>{r.amount}</dd>
+                </div>
+              ))}
+            </dl>
+          </figure>
+        </section>
+
+        <section className={`${s.point} ${s.flip}`} aria-labelledby="rules-h">
+          <div className={s.pointWords}>
+            <h2 id="rules-h">When we ask for a code</h2>
+            <p>Before money leaves your account we check the transfer. Most go straight through. If one looks unusual, we ask for a one-time code first, for example when there are:</p>
+            <ul className={s.rules}>
+              <li>Many transfers in a short time</li>
+              <li>An amount far above what you usually send</li>
+              <li>A transfer of nearly all of your balance</li>
+            </ul>
+            <p>Enter the code and the transfer goes through. If the code is wrong, the transfer is cancelled, your money comes back and the account is blocked until you contact the bank.</p>
+          </div>
+          <figure className={s.fragment} aria-label="Example of a transfer cancelled after a wrong code">
+            <figcaption className={s.fragmentTag}>Example: a wrong code</figcaption>
+            <Steps steps={REFUND_STEPS} />
+          </figure>
+        </section>
+
+        <section className={s.point} aria-labelledby="add-h">
+          <div className={s.pointWords}>
+            <h2 id="add-h">Add money through our payment partner</h2>
+            <p>Pay in a secure window from our payment partner. The money shows on your balance a moment after you pay, and every payment is listed with how it went.</p>
+          </div>
+          <div className={s.fragment}>
+            <p className={s.fragmentTag}>Example</p>
+            <BalanceChart points={TOPUPS} title="Balance in November" height={120} />
+          </div>
+        </section>
+
+        <section className={`brand-panel ${s.close}`} aria-labelledby="close-h">
+          <Guilloche variant="band" />
+          <Guilloche variant="rosette" />
+          <h2 id="close-h">Open your account in a minute</h2>
+          <p>You need your name, an email, a phone number and a first deposit of practice money.</p>
+          <div className={s.closeActions}>
+            <button type="button" className="cta" onClick={() => goToForm("open")}>
+              Open an account
+            </button>
+            <button type="button" className="cta cta-quiet" onClick={() => goToForm("find")}>
+              I have an account
+            </button>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
