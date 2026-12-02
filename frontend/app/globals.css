@@ -2860,3 +2860,36 @@ input[type="search"]::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* ---------- Live preview: why this version runs in the browser ---------- */
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 4px var(--gutter);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+
+.demo-notice {
+  margin-top: 0;
+  max-width: 46rem;
+  justify-self: center;
+}
+
+.demo-notice p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.demo-notice .demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 6px;
+}

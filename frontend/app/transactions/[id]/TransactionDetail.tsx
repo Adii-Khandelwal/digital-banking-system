@@ -19,6 +19,7 @@ import { useSession } from "@/lib/session";
 import { transactionStatus, transactionSteps, type Step } from "@/lib/status";
 import { CHECK_REASONS, CODE_SECONDS, HOLD_SECONDS, headline, nextLine } from "@/lib/transferCopy";
 import type { Account, Transaction } from "@/lib/types";
+import { useDemo } from "@/lib/demoMode";
 import { usePoll } from "@/lib/usePoll";
 import s from "./Transaction.module.css";
 
@@ -28,6 +29,7 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const demo = useDemo();
   const [shake, setShake] = useState(0);
   const errId = useId();
   const complete = isCompleteOtp(code);
@@ -80,7 +82,7 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
           <button type="submit" className="cta btn-block" disabled={busy || !complete}>
             {busy ? "Checking…" : `Confirm and send ${money}`}
           </button>
-          {DEV_OTP && (
+          {(DEV_OTP || demo) && (
             <button
               type="button"
               className="text-button"
@@ -90,7 +92,7 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
                 else setError("No development code is available for this transfer.");
               }}
             >
-              Fill the code (development only)
+              {demo ? "Fill the code for me" : "Fill the code (development only)"}
             </button>
           )}
         </div>

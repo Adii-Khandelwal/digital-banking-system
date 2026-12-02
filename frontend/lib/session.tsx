@@ -2,9 +2,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "./api";
+import { isDemo } from "./demoMode";
 import type { Account } from "./types";
 
-const KEY = "passbook:account";
+// The preview keeps its own remembered account, so switching between it and a real bank never mixes the two.
+const keyName = () => (isDemo() ? "passbook:demo:account" : "passbook:account");
 
 type State = { phase: "loading" } | { phase: "none" } | { phase: "error" } | { phase: "ready"; account: Account };
 
@@ -21,7 +23,7 @@ const Ctx = createContext<Session | null>(null);
 
 function stored(): string | null {
   try {
-    return localStorage.getItem(KEY);
+    return localStorage.getItem(keyName());
   } catch {
     return null;
   }
@@ -44,7 +46,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       // 404/500 from the account service means the number is not (or no longer) an account.
       if (e instanceof ApiError && e.status !== 0) {
         try {
-          localStorage.removeItem(KEY);
+          localStorage.removeItem(keyName());
         } catch {}
         setState({ phase: "none" });
       } else setState({ phase: "error" });
@@ -61,7 +63,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const open = useCallback(async (n: string) => {
     const account = await api.getAccount(n);
     try {
-      localStorage.setItem(KEY, account.accountNumber);
+      localStorage.setItem(keyName(), account.accountNumber);
     } catch {}
     setState({ phase: "ready", account });
   }, []);
@@ -74,7 +76,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(() => {
     try {
-      localStorage.removeItem(KEY);
+      localStorage.removeItem(keyName());
     } catch {}
     setState({ phase: "none" });
   }, []);
@@ -93,6 +95,6 @@ export function useSession(): Session {
 /** For a freshly created account: remember it without a second request. */
 export function rememberAccount(a: Account) {
   try {
-    localStorage.setItem(KEY, a.accountNumber);
+    localStorage.setItem(keyName(), a.accountNumber);
   } catch {}
 }
