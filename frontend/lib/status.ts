@@ -49,6 +49,8 @@ export interface Step {
   title: string;
   detail: string;
   state: StepState;
+  /** When it happened, when the page knows (the services keep only the start and the end). */
+  at?: string | null;
 }
 
 /** The saga as the sender sees it, derived from the status alone (the backend keeps no step log). */

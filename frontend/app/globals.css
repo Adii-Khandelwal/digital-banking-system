@@ -528,7 +528,7 @@ body::before {
   }
 }
 
-.top-switch {
+.topbar .top-switch {
   display: none;
   font-size: 0.875rem;
   font-weight: 500;
@@ -536,7 +536,7 @@ body::before {
 }
 
 @media (min-width: 1000px) {
-  .top-switch {
+  .topbar .top-switch {
     display: inline-flex;
   }
 }
@@ -975,47 +975,88 @@ button {
   }
 }
 
-/* ---------- Notices: a label word plus a tinted surface ---------- */
+/* ---------- Notices: paper, a hairline and one coloured bar, with a label word. Plain, never alarmed. ---------- */
 .notice {
   margin-top: 20px;
-  padding: 14px 16px 16px 18px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--edge);
-  border-radius: var(--radius);
+  padding: 14px 18px 16px 18px;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--rule-strong);
+  border-radius: var(--radius-xs);
   background: var(--surface);
   display: grid;
   gap: 2px;
 }
 
 .notice.alert {
-  background: var(--attention-bg);
-  border-color: var(--attention);
+  border-left-color: var(--attention);
 }
 
 .notice.good {
-  background: var(--positive-bg);
-  border-color: var(--positive);
+  border-left-color: var(--positive);
+}
+
+.notice.info {
+  border-left-color: var(--teal-700);
+}
+
+.notice-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 0;
+}
+
+.notice.alert .notice-label {
+  color: var(--attention);
 }
 
 .notice.good .notice-label {
   color: var(--positive);
 }
 
-.notice.info {
-  background: var(--brand-tint);
-  border-color: var(--line);
-  border-left-color: var(--brand);
+/* ---------- The countdown: time left as figures and a thin rule that shortens. Nothing flashes. ---------- */
+.countdown {
+  margin-top: 16px;
+  max-width: 34em;
 }
 
-.notice-label {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0;
+.countdown-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
 }
 
-.notice.alert .notice-label {
-  color: var(--attention);
+.countdown-line .label {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.countdown-time {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.countdown-rule {
+  display: block;
+  height: 2px;
+  margin-top: 8px;
+  background: var(--rule);
+}
+
+.countdown-rule i {
+  display: block;
+  height: 100%;
+  background: var(--brass-500);
+  transform-origin: left center;
+  transition: transform var(--dur-slow) var(--ease-out);
 }
 
 /* ---------- Balance: plain type on the page, not a card ---------- */
