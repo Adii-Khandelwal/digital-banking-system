@@ -160,7 +160,7 @@ export default function Home() {
   };
 
   return (
-    <main className={s.home}>
+    <main id="main" className={s.home}>
       <section className={s.hero} aria-labelledby="home-h">
         <div className={s.cover} aria-hidden="true">
           <Guilloche variant="band" />

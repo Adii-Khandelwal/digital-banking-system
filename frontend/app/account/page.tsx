@@ -301,7 +301,7 @@ function Dashboard({ a }: { a: Account }) {
 
 export default function AccountPage() {
   return (
-    <main className="page">
+    <main id="main" className="page">
       <RequireAccount fallback={<Loading />}>{(a) => <Dashboard a={a} />}</RequireAccount>
     </main>
   );

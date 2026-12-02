@@ -382,7 +382,7 @@ function SendSkeleton() {
 
 export default function SendPage() {
   return (
-    <main className="page page-narrow">
+    <main id="main" className="page page-narrow">
       <PageTitle className="page-title">Send money</PageTitle>
       <p className="page-lead">To any account in this bank. You will check everything before it goes.</p>
       <div style={{ marginTop: 8 }}>

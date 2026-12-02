@@ -34,13 +34,15 @@ const SHOWN = 8;
 const RECEIVED: StatusInfo = {
   label: "Received",
   shape: "done",
+  tone: "positive",
   attention: false,
   live: false,
   explain: "",
 };
 const WAITING: StatusInfo = {
   label: "Adding to your account",
-  shape: "active",
+  shape: "held",
+  tone: "teal",
   attention: false,
   live: true,
   explain: "",
@@ -429,7 +431,7 @@ function AddMoney({ account }: { account: Account }) {
 
 export default function AddMoneyPage() {
   return (
-    <main className="page page-narrow">
+    <main id="main" className="page page-narrow">
       <PageTitle className="page-title">Add money</PageTitle>
       <p className="page-lead">
         Pay by card or UPI. The money reaches your balance within moments of the

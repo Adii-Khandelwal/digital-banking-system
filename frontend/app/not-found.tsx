@@ -12,7 +12,7 @@ const WHERE = [
 
 export default function NotFound() {
   return (
-    <main className={`page page-narrow ${s.nf}`}>
+    <main id="main" className={`page page-narrow ${s.nf}`}>
       <div className={`empty-state ${s.top}`}>
         <EmptyArt kind="notfound" size={200} />
         <h1 className={s.title}>We cannot find that page</h1>

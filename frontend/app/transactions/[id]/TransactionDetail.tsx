@@ -346,7 +346,7 @@ function Body({ id, account }: { id: string; account: Account }) {
 
 export default function TransactionDetail({ id }: { id: string }) {
   return (
-    <main className="page page-narrow">
+    <main id="main" className="page page-narrow">
       <Link href="/transactions" className={s.back}>
         Transactions
       </Link>

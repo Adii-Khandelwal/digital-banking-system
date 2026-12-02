@@ -51,7 +51,7 @@ export default function StatusPage() {
   const summary = failed || (data && !connected) ? "We cannot connect right now" : data ? (allOk ? "Everything is working" : "Some things are not available right now") : "Checking";
 
   return (
-    <main className="page page-narrow">
+    <main id="main" className="page page-narrow">
       <PageTitle>Is everything working?</PageTitle>
       <p className="page-lead">We check every part of the bank when this page opens and each time you press the button.</p>
 

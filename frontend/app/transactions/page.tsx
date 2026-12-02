@@ -245,7 +245,7 @@ function List({ account }: { account: Account }) {
 
 export default function TransactionsPage() {
   return (
-    <main className="page">
+    <main id="main" className="page">
       <PageTitle className="page-title">Transactions</PageTitle>
       <p className="page-lead">Every payment in and out of your account, newest first, grouped by month.</p>
       <RequireAccount fallback={<LedgerSkeleton rows={6} />}>{(a) => <List account={a} />}</RequireAccount>
