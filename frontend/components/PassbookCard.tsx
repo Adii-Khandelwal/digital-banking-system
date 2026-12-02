@@ -38,6 +38,11 @@ function CopyNumber({ value }: { value: string }) {
     >
       <span className="passbook-number">{groupAccount(value)}</span>
       <Icon name={done ? "check" : "copy"} size={16} />
+      {done && (
+        <span className="passbook-copied" aria-hidden="true">
+          Copied
+        </span>
+      )}
       <span className="sr-only" aria-live="polite">
         {done ? "Copied" : "Copy account number"}
       </span>

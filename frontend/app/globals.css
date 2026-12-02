@@ -2028,8 +2028,23 @@ button {
   color: var(--on-deep);
 }
 
+.passbook-copied {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--brass-500);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .passbook-copy:hover {
+  .passbook-copy:hover,
+  .passbook .passbook-copy:hover {
+    color: var(--on-deep);
+  }
+  .passbook-copy:hover .passbook-number {
+    text-decoration: underline;
+    text-decoration-color: var(--brass-500);
+    text-underline-offset: 5px;
+  }
+  .passbook-copy:hover svg {
     color: var(--brass-500);
   }
 }
