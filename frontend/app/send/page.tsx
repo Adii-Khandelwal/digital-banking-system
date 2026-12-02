@@ -178,7 +178,7 @@ function SendForm({ account, initialTo }: { account: Account; initialTo: string 
       <section className={`${s.receipt} fade-in`} aria-labelledby="review-h">
         <p className="label">Check before you send</p>
         <h2 id="review-h" tabIndex={-1} ref={headRef} className={s.plain}>
-          <Money value={value} /> leaves your account now. We check it. Then it arrives or comes back.
+          <Money value={value} /> will leave your account now. We check the transfer, then it reaches them or comes back to you.
         </h2>
         <dl className={s.rows}>
           <div>
@@ -373,7 +373,7 @@ export default function SendPage() {
   return (
     <main id="main" className={`page ${s.page}`}>
       <PageTitle className="page-title">Send money</PageTitle>
-      <p className="page-lead">To any account in this bank. You will check everything before it goes.</p>
+      <p className="page-lead">To any account in this bank. You review everything before it is sent.</p>
       <div className={s.stage}>
         <Suspense fallback={<SendSkeleton />}>
           <SendWithParams />
