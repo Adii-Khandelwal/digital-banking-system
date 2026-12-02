@@ -1,0 +1,206 @@
+.formCard {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+  padding: 28px;
+}
+
+@media (max-width: 639px) {
+  .formCard {
+    padding: 20px 18px;
+  }
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -8px;
+}
+
+.quick button {
+  padding: 0 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick button[aria-pressed="true"] {
+  background: var(--brand-tint);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+/* Balance before and after, as two lines of a ledger. */
+.after {
+  margin: 0;
+  padding: 2px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.after > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  padding: 12px 0;
+}
+
+.after > div + div {
+  border-top: 3px double var(--edge);
+}
+
+.after dt {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.after dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.after > div:last-child dd {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.after dd.dim {
+  font-family: inherit;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.9375rem;
+}
+
+.note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  max-width: 34em;
+  margin: -4px 0 0;
+}
+
+.panel {
+  margin-top: 24px;
+  padding: 24px 28px;
+}
+
+.panel:focus,
+.done:focus {
+  outline: none;
+}
+
+.panel h2,
+.done h2 {
+  font-size: 1.375rem;
+}
+
+.panel > p {
+  margin-top: 6px;
+  max-width: 34em;
+}
+
+.done {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 24px;
+  padding: 36px 24px 28px;
+  text-align: center;
+}
+
+.done h2 {
+  margin-top: 12px;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: 2rem;
+  overflow-wrap: anywhere;
+}
+
+.done .actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.steps {
+  margin: 16px 0 0;
+}
+
+.steps > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+}
+
+.steps > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.steps dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.steps dd {
+  margin: 0;
+}
+
+.live {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.topups {
+  margin-top: 48px;
+}
+
+.topups h2 {
+  margin-bottom: 12px;
+}
+
+.paper {
+  padding: 0 20px 8px;
+}
+
+.paper :global(.ledger-table) {
+  margin-top: 0;
+}
+
+@media (max-width: 719px) {
+  .paper {
+    padding: 0 14px 4px;
+  }
+}
+
+.fine {
+  margin-top: 12px;
+}
+
+.practice {
+  max-width: 34em;
+  border-top: 1px solid var(--line);
+}
+
+.practice summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.practice p {
+  font-size: 0.875rem;
+  color: var(--muted);
+  padding-bottom: 8px;
+}

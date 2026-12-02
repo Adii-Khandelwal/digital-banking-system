@@ -14,6 +14,8 @@ spring:
               uri: http://localhost:8081
               predicates:
                 - Path=/api/v1/accounts/**
+                # PUT .../credit, .../deduct and .../block are for the other services only; they must not be reachable from outside
+                - Method=GET,POST
               filters:
                 - name: RequestRateLimiter
                   args:

@@ -1,0 +1,21 @@
+/* The title link is the row's tap target (its ::after stretches over the row); 44px tall so it also measures as one. */
+.link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* An amount that never moved (failed or refunded) is struck through, so the sign alone is not trusted. */
+.void {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  color: var(--muted);
+}
+
+/* A long note keeps two lines in a list; the whole text is on the transaction page and in the tooltip. */
+.clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

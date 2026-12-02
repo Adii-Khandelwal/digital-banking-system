@@ -104,9 +104,17 @@ public class PaymentService {
     );
     }
 
+    public java.util.List<Payment> getPaymentsByAccount(String accountNumber) {
+        return paymentRepository.findByAccountNumberOrderByCreatedAtDesc(accountNumber);
+    }
+
     private static long toPaise(BigDecimal amount) {
         // UNNECESSARY throws if amount has more than 2 decimals instead of silently rounding
-        return amount.multiply(BigDecimal.valueOf(100)).setScale(0, java.math.RoundingMode.UNNECESSARY).longValueExact();
+        try {
+            return amount.multiply(BigDecimal.valueOf(100)).setScale(0, java.math.RoundingMode.UNNECESSARY).longValueExact();
+        } catch (ArithmeticException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Amount can have at most two decimals");
+        }
     }
 
     private void verifyAccountExists(String accountNumber) {

@@ -1,0 +1,261 @@
+/* The passbook cover: holder, balance, number, actions. Everything sits above the engraving. */
+.cover {
+  display: grid;
+  justify-items: start;
+  padding: 32px 36px;
+}
+
+.holder {
+  margin: 4px 0 0;
+  font-size: clamp(1.375rem, 4.5vw, 1.875rem);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.balanceLabel {
+  margin: 28px 0 0;
+}
+
+.cover :global(.balance) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+  margin-top: 8px;
+  max-width: 100%;
+}
+
+.copy {
+  color: var(--on-deep);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .copy:hover {
+    color: var(--warm-tint);
+  }
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  color: var(--on-deep);
+}
+
+.stateBad {
+  font-weight: 600;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  max-width: 100%;
+}
+
+.cta :global(.btn) {
+  gap: 8px;
+}
+
+@media (max-width: 639px) {
+  .cover {
+    padding: 26px 22px;
+  }
+  .cta {
+    width: 100%;
+  }
+  .cta :global(.btn) {
+    flex: 1 1 9rem;
+  }
+}
+
+.coverSkeleton {
+  padding: 32px 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  height: 280px;
+}
+
+/* Body: chart and activity beside a narrow column. */
+.body {
+  display: grid;
+  gap: 0 48px;
+  margin-top: 8px;
+}
+
+@media (min-width: 1000px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+}
+
+.main {
+  min-width: 0;
+}
+
+.side {
+  min-width: 0;
+}
+
+.chart {
+  margin-top: 24px;
+  padding: 20px 22px 8px;
+}
+
+@media (max-width: 639px) {
+  .chart {
+    padding: 16px 16px 4px;
+  }
+}
+
+.flows {
+  margin: 24px 0 0;
+  padding: 4px 18px;
+}
+
+.flows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  min-height: 48px;
+}
+
+.flows > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.flows dt {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.flows dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.in {
+  color: var(--positive);
+}
+
+.again {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.again li + li {
+  border-top: 1px solid var(--line);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 16px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.person:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.person :global(.icon) {
+  color: var(--muted);
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .person:hover {
+    background: var(--brand-tint);
+  }
+}
+
+.who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.when {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.retry {
+  padding: 20px 0 8px;
+  border-top: 3px double var(--edge);
+  border-bottom: 1px solid var(--line);
+  margin-top: 4px;
+}
+
+.retry .actions {
+  margin: 8px 0 12px;
+}
+
+/* The first-steps state for an account with no activity. */
+.first {
+  margin-top: 24px;
+  padding: 8px 32px 28px;
+}
+
+.steps {
+  margin: 8px 0 12px;
+  padding-left: 1.25rem;
+  color: var(--muted);
+  max-width: 32em;
+  display: grid;
+  gap: 4px;
+}
+
+.first :global(.actions) {
+  margin-top: 8px;
+}
+
+@media (max-width: 639px) {
+  .first {
+    padding: 4px 20px 24px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .side :global(.facts) > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 760px) {
+  .first :global(.empty-state) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 36px;
+    align-items: start;
+    padding-top: 36px;
+  }
+  .first :global(.empty-state) > :global(.empty-art) {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    margin: 0;
+  }
+  .first :global(.empty-state) > :not(:global(.empty-art)) {
+    grid-column: 2;
+  }
+}

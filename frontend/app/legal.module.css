@@ -1,0 +1,127 @@
+.doc {
+  max-width: 1000px;
+}
+
+.head {
+  padding-bottom: 28px;
+  border-bottom: 3px double var(--edge);
+}
+
+.summary {
+  max-width: 34rem;
+  margin: 18px 0 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.375rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.layout {
+  display: grid;
+  gap: 0;
+  margin-top: 8px;
+}
+
+.toc {
+  display: none;
+}
+
+.article {
+  min-width: 0;
+  max-width: 38rem;
+}
+
+.sec {
+  padding-top: 32px;
+  scroll-margin-top: 24px;
+}
+
+.sec h2 {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.body {
+  margin-top: 10px;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.body p + p,
+.body p + ul,
+.body ul + p {
+  margin-top: 12px;
+}
+
+.body ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.body li + li {
+  margin-top: 8px;
+}
+
+.other {
+  margin: 48px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.other a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: 64px;
+  }
+  .toc {
+    display: block;
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    margin-top: 32px;
+  }
+  .tocHead {
+    margin: 0 0 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--line);
+  }
+  .toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-left: 14px;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .toc a:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .toc a:hover {
+    color: var(--brand);
+    border-left-color: var(--brand);
+  }
+}

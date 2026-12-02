@@ -1,0 +1,299 @@
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* Where the money comes from, kept in view above the fields. */
+.from {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fromLabel {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.avail {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.card {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+}
+
+.groupLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.people {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.people li {
+  flex: 1 1 100%;
+}
+
+.person_btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.person_btn:active {
+  transform: scale(0.97);
+}
+
+.person_btn[aria-pressed="true"] {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+}
+
+.person_btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .person_btn:hover {
+    border-color: var(--text);
+  }
+}
+
+.digits {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.who span {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* The amount is the thing you came to do: big, in the display face. */
+.amountBox {
+  position: relative;
+}
+
+.amountBox span {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.75rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.amountBox .amountInput {
+  min-height: 68px;
+  padding-left: 40px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.sum {
+  overflow-wrap: anywhere;
+}
+
+.sum b {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.headsUp {
+  color: var(--text);
+}
+
+/* ---------- Review: a receipt ---------- */
+.receipt {
+  position: relative;
+  margin-top: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  padding: 0 24px 24px;
+}
+
+.receiptTop {
+  padding: 24px 0 22px;
+}
+
+.receiptLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.receiptLabel:focus {
+  outline: none;
+}
+
+.big {
+  margin-top: 6px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.5rem, 11vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+}
+
+/* The torn edge of a slip: a dashed line with a notch at each end. */
+.tear {
+  position: relative;
+  margin: 0 -24px;
+  border-top: 1px dashed var(--edge);
+}
+
+.tear::before,
+.tear::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.tear::before {
+  left: -9px;
+  clip-path: inset(0 0 0 50%);
+}
+
+.tear::after {
+  right: -9px;
+  clip-path: inset(0 50% 0 0);
+}
+
+.rows {
+  margin: 0;
+}
+
+.rows > div {
+  display: grid;
+  gap: 4px 24px;
+  padding: 14px 0;
+}
+
+.rows > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.rows dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.rows dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.person b {
+  display: block;
+  font-weight: 600;
+}
+
+.sub {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.noticeIn {
+  margin-top: 8px;
+}
+
+.receiptActions {
+  margin-top: 20px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.receiptActions :global(.btn-block) {
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (min-width: 640px) {
+  .rows > div {
+    grid-template-columns: 11rem 1fr;
+    align-items: center;
+  }
+  .people li {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 20px 16px;
+  }
+  .receipt {
+    padding: 0 16px 20px;
+  }
+  .tear {
+    margin: 0 -16px;
+  }
+}

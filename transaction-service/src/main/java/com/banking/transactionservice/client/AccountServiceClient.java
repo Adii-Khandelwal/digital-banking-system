@@ -20,6 +20,14 @@ public interface AccountServiceClient {
             @RequestParam BigDecimal amount
     );
 
+    // Credits once per eventId, so a retried refund cannot pay twice.
+    @PutMapping("/api/v1/accounts/{accountNumber}/credit-once")
+    String creditOnce(
+            @PathVariable String accountNumber,
+            @RequestParam BigDecimal amount,
+            @RequestParam String eventId
+    );
+
     @PutMapping("/api/v1/accounts/{accountNumber}/credit")
     String creditBalance(
             @PathVariable String accountNumber,

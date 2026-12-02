@@ -36,7 +36,7 @@ public class AccountController {
     }
 
     @GetMapping("/{accountNumber}/balance")
-    public ResponseEntity<AccountResponse> getBalance(
+    public ResponseEntity<BigDecimal> getBalance(
             @PathVariable String accountNumber
     ){
       return ResponseEntity.status(HttpStatus.OK).body(accountService.getBalance(accountNumber));
@@ -70,6 +70,17 @@ public class AccountController {
     1. Fraud detected -> refund sender (undo step 1)
     2. Transaction completed -> credit receiver
      */
+
+    // Credits once per eventId: used for refunds, so a retry cannot pay twice.
+    @PutMapping("/{accountNumber}/credit-once")
+    public ResponseEntity<String> creditBalanceOnce(
+            @PathVariable String accountNumber,
+            @RequestParam BigDecimal amount,
+            @RequestParam String eventId
+    ){
+        accountService.creditBalanceOnce(eventId, accountNumber, amount);
+        return ResponseEntity.status(HttpStatus.OK).body("Balance credited successfully");
+    }
 
     @PutMapping("/{accountNumber}/credit")
     public ResponseEntity<String> creditBalance(

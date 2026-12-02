@@ -61,7 +61,7 @@ public class AccountService {
          */
     public AccountResponse getAccount(String accountNumber) {
         Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found for accountNumber:" + accountNumber));
         return mapToResponse(account);
     }
     /*
@@ -70,10 +70,10 @@ public class AccountService {
     @return
      */
 
-    public AccountResponse getBalance(String accountNumber) {
+    public BigDecimal getBalance(String accountNumber) {
         Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
-        return mapToResponse(account);
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found for accountNumber:" + accountNumber));
+        return account.getBalance();
     }
     /*
     Block account - called by fraud detection service via kafka
@@ -81,10 +81,9 @@ public class AccountService {
      */
     public void blockAccount(String accountNumber) {
     log.info("Blocking account for :{}", accountNumber);
-    Account account = accountRepository.findByAccountNumber(accountNumber)
-            .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
-    account.setStatus(AccountStatus.BLOCKED);
-    accountRepository.save(account);
+    if (accountRepository.block(accountNumber) == 0) {
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found for accountNumber:" + accountNumber);
+    }
     log.info("Account blocked for :{}", accountNumber);
     }
     /*
@@ -94,20 +93,17 @@ public class AccountService {
         @param amount
          */
     public void deductBalance(String accountNumber,BigDecimal balance) {
+        if (accountRepository.deduct(accountNumber, balance) == 1) {
+            log.info("Balance deducted: {} from account {}", balance, accountNumber);
+            return;
+        }
+        // nothing changed: say why
         Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found for accountNumber:" + accountNumber));
         if(account.getStatus() != AccountStatus.ACTIVE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "account status not active for accountNumber:" + accountNumber);
         }
-
-        if(account.getBalance().compareTo(balance) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient funds for account:" + accountNumber);
-        }
-
-        account.setBalance(account.getBalance().subtract(balance));
-        accountRepository.save(account);
-        log.info("Balance updated. New Balance :{}", account.getBalance());
-
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient funds for account:" + accountNumber);
     }
     /*
     Credit balance
@@ -117,15 +113,10 @@ public class AccountService {
      */
     public void creditBalance(String accountNumber,BigDecimal amount) {
         log.info("Credit {} to account: {}",amount, accountNumber);
-
-        Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("account not found for accountNumber:" + accountNumber));
-
-        account.setBalance(account.getBalance().add(amount));
-        accountRepository.save(account);
-
-        log.info("Balance credited. New Balance :{}", account.getBalance());
-
+        if (accountRepository.credit(accountNumber, amount) == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "account not found for accountNumber:" + accountNumber);
+        }
+        log.info("Balance credited: {} to account {}", amount, accountNumber);
     }
 
     /*

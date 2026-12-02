@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface PaymentRepository extends JpaRepository<Payment, String> {
 
     Optional<Payment> findByRazorpayOrderId(String orderId);
+
+    java.util.List<Payment> findByAccountNumberOrderByCreatedAtDesc(String accountNumber);
 }
