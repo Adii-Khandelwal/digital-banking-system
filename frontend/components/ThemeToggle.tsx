@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import Icon from "./Icon";
+import { DUR, EASE } from "@/lib/motion";
 
 type Theme = "light" | "dark";
 const KEY = "passbook:theme";
@@ -58,7 +59,7 @@ export default function ThemeToggle() {
     t.ready.then(() =>
       document.documentElement.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 480, easing: "cubic-bezier(0.23, 1, 0.32, 1)", pseudoElement: "::view-transition-new(root)" },
+        { duration: DUR.reveal, easing: EASE.out, pseudoElement: "::view-transition-new(root)" },
       ),
     );
   };

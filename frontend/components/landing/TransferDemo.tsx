@@ -65,7 +65,7 @@ export default function TransferDemo() {
         </p>
       </div>
 
-      <figure className={s.sheet} aria-label="Example account and transfer, not real">
+      <figure className={`${s.sheet}${pressed ? " " + s.played : ""}`} aria-label="Example account and transfer, not real">
         <figcaption className={s.head}>
           <span className={s.who}>
             <Avatar name="Asha Rao" size={40} />

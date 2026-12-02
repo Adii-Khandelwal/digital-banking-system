@@ -55,7 +55,7 @@ export default function StatusPage() {
       <PageTitle>Is everything working?</PageTitle>
       <p className="page-lead">We check every part of the bank when this page opens and each time you press the button.</p>
 
-      <section className={`panel fade-in ${s.sum}${bad ? " " + s.bad : ""}`} aria-live="polite">
+      <section className={`panel ${s.sum}${bad ? " " + s.bad : ""}`} aria-live="polite">
         {!data && !failed ? <span className={s.pending} aria-hidden="true" /> : bad ? <span className={s.stop} aria-hidden="true" /> : <SuccessMark size={48} label="All good" />}
         <div>
           <p className={s.summary}>{summary}</p>
@@ -84,7 +84,7 @@ export default function StatusPage() {
       )}
 
       {data && !failed && (
-        <ul className={`panel list-enter ${s.list}`}>
+        <ul className={`panel ${s.list}`}>
           {rows.map((r) => (
             <li key={r.label}>
               <span className={s.name}>

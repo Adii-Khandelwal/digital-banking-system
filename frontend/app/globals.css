@@ -47,9 +47,12 @@
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --dur-slow: 320ms;
+  --dur-page: 160ms;
+  --dur-reveal: 560ms;
   --dur-pulse: 1400ms;
+  --dur-reduced: 80ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
   --nav-w: 240px;
   --tab-h: 62px;
 }
@@ -366,7 +369,7 @@ a {
 
 .tabbar a {
   position: relative;
-  transition: color var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
 .tabbar a[aria-current="page"] {
@@ -388,7 +391,7 @@ a {
 }
 
 .tabbar a:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .nav-item {
@@ -401,7 +404,11 @@ a {
   border-radius: var(--radius-sm);
   font-weight: 500;
   color: var(--muted);
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.nav-item:active {
+  transform: scale(0.97);
 }
 
 .nav-item[aria-current="page"] {
@@ -562,6 +569,12 @@ button {
 .btn:active:not(:disabled),
 .cta:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+.btn:active:not(:disabled),
+.cta:active:not(:disabled) {
+  background: var(--solid-hover);
+  border-color: var(--solid-hover);
 }
 
 .btn:focus-visible,
@@ -971,6 +984,12 @@ button {
 
 .ledger-table tbody tr {
   position: relative;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+/* The pressed scale sits on the row, not the stretched link, so the hit area is kept. */
+.ledger-table tbody tr:has(a.row-link):active {
+  transform: scale(0.97);
 }
 
 .ledger-table th:first-child,
@@ -1395,7 +1414,7 @@ button {
   display: block;
   background: var(--skeleton);
   border-radius: 8px;
-  animation: pulse var(--dur-pulse) ease-in-out infinite;
+  animation: pulse var(--dur-pulse) var(--ease-in-out) infinite;
 }
 
 @keyframes pulse {
@@ -1758,10 +1777,6 @@ button {
   stop-opacity: 0.02;
 }
 
-.chart-area {
-  animation: fade-in var(--dur-slow) var(--ease-out) both;
-}
-
 .chart-dot {
   position: absolute;
   width: 10px;
@@ -1823,7 +1838,13 @@ button {
   transform: translateX(calc(-100% + 12px));
 }
 
-.chart-table summary {
+.chart-table-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  touch-action: manipulation;
+
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1831,6 +1852,11 @@ button {
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.chart-table-toggle:active {
+  transform: scale(0.97);
 }
 
 .chart-table table {
@@ -1937,7 +1963,7 @@ button {
 }
 
 .success-ring {
-  animation: draw 560ms var(--ease-out) 60ms both;
+  animation: draw var(--dur-reveal) var(--ease-out) 60ms both;
 }
 
 .success-tick {
@@ -1953,34 +1979,53 @@ button {
   stroke: var(--brand);
 }
 
-/* ---------- Entrances: calm, once, short ---------- */
-.list-enter > *,
-.ledger-table tbody tr:nth-child(-n + 8) {
-  animation: rise var(--dur-slow) var(--ease-out) both;
+/* ---------- Slow navigation: the mark, breathing, over the page ---------- */
+.nav-pending {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
 }
 
-.list-enter > :nth-child(2),
-.ledger-table tbody tr:nth-child(2) { animation-delay: 35ms; }
-.list-enter > :nth-child(3),
-.ledger-table tbody tr:nth-child(3) { animation-delay: 70ms; }
-.list-enter > :nth-child(4),
-.ledger-table tbody tr:nth-child(4) { animation-delay: 105ms; }
-.list-enter > :nth-child(5),
-.ledger-table tbody tr:nth-child(5) { animation-delay: 140ms; }
-.list-enter > :nth-child(6),
-.ledger-table tbody tr:nth-child(6) { animation-delay: 175ms; }
-.list-enter > :nth-child(n + 7),
-.ledger-table tbody tr:nth-child(n + 7) { animation-delay: 210ms; }
-
-.fade-in {
-  animation: fade-in var(--dur-slow) var(--ease-out) both;
+.nav-pending .logo-mark {
+  animation: breathe var(--dur-pulse) var(--ease-in-out) infinite;
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
   }
+}
+
+/* ---------- Reveal: the one layout animation, for small show/hide content ---------- */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-base) var(--ease-out);
+}
+
+.reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.reveal-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+
+.reveal[data-open="true"] > .reveal-inner {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Entrance after an action: a notice or form that appears because the user did something ---------- */
+.fade-in {
+  animation: fade-in var(--dur-fast) var(--ease-out) both;
 }
 
 @keyframes fade-in {
@@ -2003,36 +2048,36 @@ button {
 }
 
 /* ---------- Motion, contrast, print ---------- */
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
-
+/* Nothing moves, but a fade that helps you follow a change stays, short. Components follow because they read the tokens. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  :root {
+    --dur-fast: var(--dur-reduced);
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-page: 0ms;
   }
-  .skeleton {
+  .skeleton,
+  .nav-pending .logo-mark,
+  .success-ring,
+  .success-tick {
     animation: none;
   }
-  .btn,
-  .cta,
-  .text-button,
-  .icon-button {
-    transition: none;
-  }
+  .tabbar a:active,
+  .nav-item:active,
   .btn:active:not(:disabled),
   .cta:active:not(:disabled),
   .text-button:active,
-  .icon-button:active {
+  .icon-button:active,
+  .ledger-table tbody tr:has(a.row-link):active,
+  .chart-table-toggle:active {
     transform: none;
+  }
+  .reveal-inner {
+    transform: none;
+    transition-duration: var(--dur-reduced);
+  }
+  .success-disc {
+    animation: none;
   }
 }
 

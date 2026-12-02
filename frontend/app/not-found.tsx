@@ -13,12 +13,12 @@ const WHERE = [
 export default function NotFound() {
   return (
     <main className={`page page-narrow ${s.nf}`}>
-      <div className={`empty-state ${s.top} fade-in`}>
+      <div className={`empty-state ${s.top}`}>
         <EmptyArt kind="notfound" size={200} />
         <h1 className={s.title}>We cannot find that page</h1>
         <p>There is nothing at this address. The link may be mistyped or out of date. Try one of these instead.</p>
       </div>
-      <ul className={`panel list-enter ${s.links}`}>
+      <ul className={`panel ${s.links}`}>
         {WHERE.map((w) => (
           <li key={w.href}>
             <Link href={w.href}>

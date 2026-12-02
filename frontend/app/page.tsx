@@ -8,6 +8,7 @@ import Field from "@/components/Field";
 import Guilloche from "@/components/Guilloche";
 import Steps from "@/components/Steps";
 import TransferDemo from "@/components/landing/TransferDemo";
+import { glideToElement } from "@/lib/glide";
 import { api, describeError } from "@/lib/api";
 import { digitsOnly, groupAccount, isAccountNumber, parseAmount } from "@/lib/money";
 import { useSession } from "@/lib/session";
@@ -149,12 +150,12 @@ export default function Home() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   // The closing buttons bring the visitor back to the form, on the right tab, ready to type.
-  const goToForm = (next: "open" | "find") => {
+  const goToForm = (next: "open" | "find", e: React.MouseEvent) => {
     setTab(next);
     const card = cardRef.current;
     if (!card) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    if (e.detail === 0) card.scrollIntoView({ block: "center" }); // a keyboard click moves at once
+    else glideToElement(card, "center");
     requestAnimationFrame(() => card.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true }));
   };
 
@@ -166,12 +167,22 @@ export default function Home() {
           <Guilloche variant="rosette" />
         </div>
 
-        <div className={`${s.copy} list-enter`}>
+        <div className={`${s.copy}`}>
           <h1 id="home-h" className={s.title}>
             A bank account you can open in a minute.
           </h1>
           <p className={s.lead}>Add money, send it to anyone with an account number and see every step it takes. This is a practice bank, so no real money is used.</p>
-          <a className={s.jump} href="#see-it-work">
+          <a
+            className={s.jump}
+            href="#see-it-work"
+            onClick={(e) => {
+              const target = document.getElementById("see-it-work");
+              if (e.detail === 0 || !target) return; // a keyboard click keeps the browser's own jump and focus move
+              e.preventDefault();
+              glideToElement(target);
+              history.replaceState(null, "", "#see-it-work");
+            }}
+          >
             Watch a transfer go through
           </a>
         </div>
@@ -250,10 +261,10 @@ export default function Home() {
           <h2 id="close-h">Open your account in a minute</h2>
           <p>You need your name, an email, a phone number and a first deposit of practice money.</p>
           <div className={s.closeActions}>
-            <button type="button" className="cta" onClick={() => goToForm("open")}>
+            <button type="button" className="cta" onClick={(e) => goToForm("open", e)}>
               Open an account
             </button>
-            <button type="button" className="cta cta-quiet" onClick={() => goToForm("find")}>
+            <button type="button" className="cta cta-quiet" onClick={(e) => goToForm("find", e)}>
               I have an account
             </button>
           </div>
