@@ -2,21 +2,22 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import Avatar from "@/components/Avatar";
+import Countdown from "@/components/Countdown";
 import EmptyArt from "@/components/EmptyArt";
+import Guilloche, { Microprint } from "@/components/Guilloche";
+import { Money } from "@/components/Money";
 import OtpInput from "@/components/OtpInput";
-import PageTitle from "@/components/PageTitle";
 import RequireAccount from "@/components/RequireAccount";
 import Skeleton from "@/components/Skeleton";
 import StatusMark from "@/components/StatusMark";
 import Steps from "@/components/Steps";
-import SuccessMark from "@/components/SuccessMark";
-import { amountText, directionOf } from "@/components/TransactionRow";
+import { directionOf, shortDateTime } from "@/components/TransactionRow";
 import { api, ApiError, describeError } from "@/lib/api";
 import { formatDateTime, formatMoney, groupAccount } from "@/lib/money";
 import { isCompleteOtp, OTP_LENGTH } from "@/lib/otp";
 import { useSession } from "@/lib/session";
 import { transactionStatus, transactionSteps, type Step } from "@/lib/status";
+import { CHECK_REASONS, CODE_SECONDS, HOLD_SECONDS, headline, nextLine } from "@/lib/transferCopy";
 import type { Account, Transaction } from "@/lib/types";
 import { usePoll } from "@/lib/usePoll";
 import s from "./Transaction.module.css";
@@ -27,13 +28,17 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [shake, setShake] = useState(0);
   const errId = useId();
   const complete = isCompleteOtp(code);
   const money = formatMoney(tx.amount);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!complete) return setError(`Enter all ${OTP_LENGTH} digits.`);
+    if (!complete) {
+      setShake((n) => n + 1);
+      return setError(`Enter all ${OTP_LENGTH} digits.`);
+    }
     setBusy(true);
     setError(null);
     try {
@@ -41,16 +46,23 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
     } catch (err) {
       setError(describeError(err, { 0: "We could not reach the bank. Check your internet connection and try again. Your code has not been used.", 409: "This transfer is no longer waiting for a code.", 400: "We could not check the code. Try again in a moment." }));
       setBusy(false);
+      setShake((n) => n + 1);
     }
   };
 
   return (
-    <section className={`${s.verify} card fade-in`} aria-labelledby="otp-h">
-      <h2 id="otp-h">Enter your code to send {money}</h2>
-      <p className={s.hint}>We sent you a {OTP_LENGTH}-digit code. It works for 5 minutes.</p>
+    <section className={`${s.verify} fade-in`} aria-labelledby="otp-h">
+      <p className="label">One-time code</p>
+      <h2 id="otp-h" className={s.verifyTitle}>
+        Enter your code to send {money}
+      </h2>
+      <p className={s.hint}>
+        We sent you a {OTP_LENGTH}-digit code because this transfer looked unusual. It is how we know it is you. It works for 5 minutes.
+      </p>
+      <Countdown since={tx.createdAt} seconds={CODE_SECONDS} label="The code works for" expired="The code has expired. This transfer will be cancelled and your money returned." />
       <form onSubmit={submit} noValidate>
         <div className={s.codeRow}>
-          <OtpInput value={code} onChange={setCode} invalid={!!error} disabled={busy} describedBy={error ? errId : undefined} />
+          <OtpInput value={code} onChange={setCode} invalid={!!error} disabled={busy} describedBy={error ? errId : undefined} shake={shake} />
           <p className={s.count} aria-live="polite">
             {code.length} of {OTP_LENGTH} digits
           </p>
@@ -60,9 +72,9 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
             </p>
           )}
         </div>
-        <div className="notice alert" style={{ marginTop: 16 }}>
+        <div className="notice alert">
           <p className="notice-label">You get one try</p>
-          <p>A wrong code cancels this transfer, refunds {money} to your account and blocks it until you contact the bank. Compare the digits with the message before you confirm.</p>
+          <p>A wrong code cancels this transfer, refunds {money} to your account and blocks the account until you contact the bank. Compare the digits with the message before you confirm.</p>
         </div>
         <div className={s.verifyActions}>
           <button type="submit" className="cta btn-block" disabled={busy || !complete}>
@@ -112,7 +124,10 @@ function statusSentence(tx: Transaction, mine: boolean, blocked: boolean): strin
 /** Everyday words for each step, from the status alone; the bank's own wording and reasons stay out of the page. */
 function stepsFor(tx: Transaction, mine: boolean): Step[] {
   const who = mine ? "your account" : "the sender's account";
-  return transactionSteps(tx.status).map((st) => {
+  return transactionSteps(tx.status).map((st, i, all) => {
+    // The services keep only a start and an end, so only those lines carry a time.
+    const at = i === 0 ? tx.createdAt : i === all.length - 1 && st.state === "done" ? tx.completedAt : null;
+    st = { ...st, at };
     switch (st.title) {
       case "Money taken from your account":
         return { ...st, title: mine ? st.title : "Money taken from the sender's account", detail: "Kept safe until the transfer is finished." };
@@ -222,123 +237,143 @@ function Body({ id, account }: { id: string; account: Account }) {
   const otherNumber = mine ? tx.receiverAccountNumber : tx.senderAccountNumber;
   const void_ = tx.status === "FLAGGED" || tx.status === "FAILED";
   const blocked = account.status === "BLOCKED";
-  const money = formatMoney(tx.amount);
   const when = tx.completedAt ? "" : `Started ${formatDateTime(tx.createdAt)}`;
   const sentence = statusSentence(tx, mine, blocked);
   const done = tx.status === "COMPLETED";
 
+  const holding = tx.status === "PENDING" || tx.status === "PROCESSING";
+  const needsCode = tx.status === "PENDING_VERIFICATION" && mine;
+
   return (
     <>
-      <header className={`${s.hero}`}>
-        {done && (
-          <div className={s.mark}>
-            <SuccessMark size={56} label="Transfer completed" />
+      <header className={`grid ${s.hero}`}>
+        <div className={s.headline}>
+          <div className={s.line}>
+            <StatusMark info={info} />
+            {when && <span className={s.when}>{when}</span>}
           </div>
-        )}
-        <p className={s.dir}>
-          <Avatar digits={otherNumber} size={32} />
-          <span>
-            {mine ? "Sent to" : "Received from"} <b>Account ending {otherNumber.slice(-4)}</b>
-            <span className={`mono ${s.acct}`}>{groupAccount(otherNumber)}</span>
-          </span>
-        </p>
-        <PageTitle className={`${s.amount}${void_ ? " " + s.void : ""}${done && !mine ? " " + s.in : ""}`}>{amountText(tx, me)}</PageTitle>
-        <div className={s.line}>
-          <StatusMark info={info} />
-          {when && <span className={s.when}>{when}</span>}
+          <h1 className={s.title} tabIndex={-1}>
+            {headline(tx.status, mine)}
+          </h1>
+          {tx.status === "FLAGGED" && mine ? (
+            <div className="notice good" role="status" aria-live="polite">
+              <p className="notice-label">Your money is back</p>
+              <p>{sentence}</p>
+            </div>
+          ) : tx.status === "FAILED" ? (
+            <div className="notice alert" role="status" aria-live="polite">
+              <p className="notice-label">Did not go through</p>
+              <p>{sentence}</p>
+            </div>
+          ) : (
+            <p className={s.lead} aria-live="polite">
+              {sentence}
+            </p>
+          )}
+          {holding && mine && <Countdown since={tx.createdAt} seconds={HOLD_SECONDS} label="Time left before we cancel it and return your money" expired="Taking longer than usual. We are checking, and if it cannot finish your money comes back." />}
+          {failed && (
+            <p className={s.sub} role="status">
+              Not refreshing right now. This is the last result the bank gave.{" "}
+              <button type="button" className={s.link} onClick={() => void load()}>
+                Check now
+              </button>
+            </p>
+          )}
+          {live && slow && (
+            <p className={s.sub} role="status">
+              This is taking longer than usual and the page has stopped refreshing.{" "}
+              <button type="button" className={s.link} onClick={() => void load()}>
+                Check now
+              </button>
+            </p>
+          )}
         </div>
-        {tx.status === "FLAGGED" && mine ? (
-          <div className="notice good" role="status" aria-live="polite">
-            <p className="notice-label">Your money is back</p>
-            <p>{sentence}</p>
+
+        <aside className={s.slipCol} aria-label="Transfer summary">
+          <div className={s.slip}>
+            <Guilloche variant="moire" seed={tx.id} density={0.8} className={s.slipArt} />
+            <p className="label">{mine ? "Sent to" : "Received from"}</p>
+            <p className={s.slipWho}>{groupAccount(otherNumber)}</p>
+            <p className={`${s.amount}${tx.amount >= 1e6 ? " " + s.long : ""}${void_ ? " " + s.void : ""}${done && !mine ? " " + s.in : ""}`}>
+              <Money value={tx.amount} sign={mine ? "-" : "+"} />
+            </p>
+            <dl className={s.slipFacts}>
+              {tx.description && (
+                <div>
+                  <dt>Note</dt>
+                  <dd>{tx.description}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Started</dt>
+                <dd>{formatDateTime(tx.createdAt)}</dd>
+              </div>
+              {tx.completedAt && (
+                <div>
+                  <dt>Completed</dt>
+                  <dd>{formatDateTime(tx.completedAt)}</dd>
+                </div>
+              )}
+              {tx.referenceNumber && (
+                <div>
+                  <dt>Reference</dt>
+                  <dd className="num">{tx.referenceNumber}</dd>
+                </div>
+              )}
+            </dl>
+            <Microprint id="slip-mp" className={s.slipMicro} />
+            {done && (
+              <p className={s.stamp} aria-hidden="true">
+                <span>{mine ? "Arrived" : "Received"}</span>
+                <span>{shortDateTime(tx.completedAt)}</span>
+              </p>
+            )}
           </div>
-        ) : tx.status === "FAILED" ? (
-          <div className="notice alert" role="status" aria-live="polite">
-            <p className="notice-label">Did not go through</p>
-            <p>{sentence}</p>
-          </div>
-        ) : (
-          <p className={s.lead} aria-live="polite">
-            {sentence}
-          </p>
-        )}
-        {failed && (
-          <p className={s.sub} role="status">
-            Not refreshing right now. This is the last result the bank gave.{" "}
-            <button type="button" className={s.link} onClick={() => void load()}>
-              Check now
-            </button>
-          </p>
-        )}
-        {live && slow && (
-          <p className={s.sub} role="status">
-            This is taking longer than usual and the page has stopped refreshing.{" "}
-            <button type="button" className={s.link} onClick={() => void load()}>
-              Check now
-            </button>
-          </p>
-        )}
+        </aside>
       </header>
 
-      {tx.status === "PENDING_VERIFICATION" && mine && <Verify tx={tx} onDone={(t) => setTx(t)} />}
-
-      <section className="section" aria-labelledby="steps-h">
-        <h2 id="steps-h">What happened</h2>
-        <div className={`${s.steps} panel`}>
-          <Steps steps={stepsFor(tx, mine)} live={live} />
+      {needsCode && (
+        <div className={`grid ${s.codeRowWrap}`}>
+          <div className={s.codeCol}>
+            <Verify tx={tx} onDone={(t) => setTx(t)} />
+          </div>
         </div>
-      </section>
+      )}
 
-      <section className="section" aria-labelledby="facts-h">
-        <h2 id="facts-h">Details</h2>
-        <dl className={`${s.facts} facts panel`}>
-          <div>
-            <dt>From</dt>
-            <dd className="mono">
-              {groupAccount(tx.senderAccountNumber)}
-              {mine && <span className="muted"> (you)</span>}
-            </dd>
+      <div className={`grid ${s.below}`}>
+        <section className={s.stepsCol} aria-labelledby="steps-h">
+          <h2 id="steps-h" className={s.h2}>
+            What happened
+          </h2>
+          <Steps steps={stepsFor(tx, mine)} live={live} />
+          <div className="actions">
+            <Link href={mine && done ? `/send?to=${tx.receiverAccountNumber}` : "/send"} className="cta cta-quiet">
+              {mine && done ? "Send to them again" : "Send money"}
+            </Link>
+            <Link href="/transactions" className="text-button">
+              Back to the statement
+            </Link>
           </div>
-          <div>
-            <dt>To</dt>
-            <dd className="mono">
-              {groupAccount(tx.receiverAccountNumber)}
-              {!mine && <span className="muted"> (you)</span>}
-            </dd>
-          </div>
-          <div>
-            <dt>Amount</dt>
-            <dd className="mono">{money}</dd>
-          </div>
-          {tx.description && (
-            <div>
-              <dt>Note</dt>
-              <dd>{tx.description}</dd>
-            </div>
-          )}
-          <div>
-            <dt>Started</dt>
-            <dd>{formatDateTime(tx.createdAt)}</dd>
-          </div>
-          {tx.completedAt && (
-            <div>
-              <dt>Completed</dt>
-              <dd>{formatDateTime(tx.completedAt)}</dd>
-            </div>
-          )}
-          {tx.referenceNumber && (
-            <div>
-              <dt>Reference number</dt>
-              <dd className="mono">{tx.referenceNumber}</dd>
-            </div>
-          )}
-        </dl>
-      </section>
+        </section>
 
-      <div className="actions">
-        <Link href={mine && done ? `/send?to=${tx.receiverAccountNumber}` : "/send"} className="cta cta-quiet">
-          {mine && done ? "Send to them again" : "Send money"}
-        </Link>
+        <aside className={s.notes} aria-label="What happens next and why we check">
+          <section>
+            <h2 className={`label ${s.noteHead}`}>What happens next</h2>
+            <p>{nextLine(tx.status, mine)}</p>
+          </section>
+          {(tx.status === "PENDING_VERIFICATION" || tx.status === "PROCESSING" || tx.status === "PENDING" || tx.status === "FLAGGED") && (
+            <section>
+              <h2 className={`label ${s.noteHead}`}>Why we check transfers</h2>
+              <p>Every transfer is held and checked before it is sent. We look more closely at:</p>
+              <ul className={s.reasons}>
+                {CHECK_REASONS.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+              <p className="muted">We do not say which one applied.</p>
+            </section>
+          )}
+        </aside>
       </div>
     </>
   );
@@ -346,9 +381,9 @@ function Body({ id, account }: { id: string; account: Account }) {
 
 export default function TransactionDetail({ id }: { id: string }) {
   return (
-    <main className="page page-narrow">
+    <main id="main" className="page">
       <Link href="/transactions" className={s.back}>
-        Transactions
+        <span aria-hidden="true">←&nbsp;</span>Statement
       </Link>
       <RequireAccount fallback={<Loading />}>{(a) => <Body id={id} account={a} />}</RequireAccount>
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { DUR, EASE } from "@/lib/motion";
 import { cleanOtp, OTP_LENGTH, toCells } from "@/lib/otp";
 import s from "./OtpInput.module.css";
 
@@ -10,7 +11,7 @@ import s from "./OtpInput.module.css";
  * and a click past the next empty box lands on the next empty box so the code never has a gap.
  * It never submits by itself: a wrong code cancels the transfer and blocks the account, so the reader presses the button.
  */
-export default function OtpInput({ value, onChange, invalid, disabled, describedBy }: { value: string; onChange: (v: string) => void; invalid?: boolean; disabled?: boolean; describedBy?: string }) {
+export default function OtpInput({ value, onChange, invalid, disabled, describedBy, shake = 0 }: { value: string; onChange: (v: string) => void; invalid?: boolean; disabled?: boolean; describedBy?: string; shake?: number }) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const code = cleanOtp(value);
   const cells = toCells(code);
@@ -22,6 +23,12 @@ export default function OtpInput({ value, onChange, invalid, disabled, described
     latest.current = next;
     onChange(next);
   };
+  const row = useRef<HTMLDivElement>(null);
+  // A wrong or missing code nudges the row sideways once. Under reduced motion the error text and red border carry it alone.
+  useEffect(() => {
+    if (!shake || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    row.current?.animate({ transform: ["translateX(0)", "translateX(-6px)", "translateX(5px)", "translateX(-3px)", "translateX(0)"] }, { duration: DUR.slow, easing: EASE.out });
+  }, [shake]);
   const focus = (i: number) => refs.current[Math.max(0, Math.min(OTP_LENGTH - 1, i))]?.focus();
 
   /** Replace one box; removing a digit closes the gap, like editing text. */
@@ -39,7 +46,7 @@ export default function OtpInput({ value, onChange, invalid, disabled, described
   };
 
   return (
-    <div className={s.otp} role="group" aria-label="6-digit code" aria-describedby={describedBy}>
+    <div ref={row} className={s.otp} role="group" aria-label="6-digit code" aria-describedby={describedBy}>
       {cells.map((c, i) => (
         <input
           key={i}

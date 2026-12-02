@@ -34,13 +34,15 @@ const SHOWN = 8;
 const RECEIVED: StatusInfo = {
   label: "Received",
   shape: "done",
+  tone: "positive",
   attention: false,
   live: false,
   explain: "",
 };
 const WAITING: StatusInfo = {
   label: "Adding to your account",
-  shape: "active",
+  shape: "held",
+  tone: "teal",
   attention: false,
   live: true,
   explain: "",
@@ -86,7 +88,8 @@ function Topups({
               date={formatDate(p.createdAt)}
               title={p.description?.trim() || "Added money"}
               sub={p.razorpayPaymentId ? "Card or UPI" : "No payment made"}
-              amount={`${p.status === "COMPLETED" ? "+" : ""}${formatMoney(p.amount)}`}
+              value={p.amount}
+              sign={p.status === "COMPLETED" ? "+" : "none"}
               amountWord={p.status === "COMPLETED" ? "Added" : undefined}
               status={<StatusMark info={paymentStatus(p.status)} />}
               voided={
@@ -351,7 +354,7 @@ function AddMoney({ account }: { account: Account }) {
       )}
 
       {showForm && (
-        <form className={`card ${styles.formCard}`} onSubmit={start} noValidate>
+        <form className={styles.formCard} onSubmit={start} noValidate>
           <Field
             label="How much would you like to add?"
             prefix="₹"
@@ -404,14 +407,10 @@ function AddMoney({ account }: { account: Account }) {
             You pay by card or UPI on Razorpay&apos;s secure page, which opens
             when you continue.
           </p>
-          <details className={styles.practice}>
-            <summary>Trying this out?</summary>
-            <p>
-              This is a practice bank, so no real money moves. On the payment
-              page use card 4111 1111 1111 1111, any future date and any 3
-              digits.
-            </p>
-          </details>
+          <div className="notice info" style={{ marginTop: 4 }}>
+            <p className="notice-label">Test payment</p>
+            <p>This is a practice bank, so no real money moves. On the payment page use card 4111 1111 1111 1111, any future date and any 3 digits.</p>
+          </div>
         </form>
       )}
 
@@ -427,27 +426,47 @@ function AddMoney({ account }: { account: Account }) {
   );
 }
 
+const HOW = [
+  { title: "Choose an amount", text: "Type how much to add, or pick one of the quick amounts." },
+  { title: "Pay on the payment page", text: "A secure window from Razorpay opens. Pay by card or UPI." },
+  { title: "Watch it arrive", text: "A few seconds after you pay, the money shows in your balance and in your statement." },
+];
+
 export default function AddMoneyPage() {
   return (
-    <main className="page page-narrow">
+    <main id="main" className="page">
       <PageTitle className="page-title">Add money</PageTitle>
-      <p className="page-lead">
-        Pay by card or UPI. The money reaches your balance within moments of the
-        payment going through.
-      </p>
-      <RequireAccount
-        fallback={
-          <div role="status" aria-label="Loading" style={{ marginTop: 20 }}>
-            <Skeleton w={60} h={20} />
-            <Skeleton h={52} mt={6} />
-            <Skeleton w={240} h={44} mt={20} />
-            <Skeleton h={84} mt={20} />
-            <Skeleton w={190} h={44} mt={20} />
-          </div>
-        }
-      >
-        {(a) => <AddMoney account={a} />}
-      </RequireAccount>
+      <p className="page-lead">Pay by card or UPI. The money reaches your balance within moments of the payment going through.</p>
+      <div className={`grid ${styles.layout}`}>
+        <div className={styles.main}>
+          <RequireAccount
+            fallback={
+              <div role="status" aria-label="Loading" style={{ marginTop: 20 }}>
+                <Skeleton w={60} h={20} />
+                <Skeleton h={52} mt={6} />
+                <Skeleton w={240} h={44} mt={20} />
+                <Skeleton h={84} mt={20} />
+                <Skeleton w={190} h={44} mt={20} />
+              </div>
+            }
+          >
+            {(a) => <AddMoney account={a} />}
+          </RequireAccount>
+        </div>
+        <aside className={styles.how} aria-labelledby="how-h">
+          <h2 id="how-h" className="label">
+            How it works
+          </h2>
+          <ol>
+            {HOW.map((h) => (
+              <li key={h.title}>
+                <b>{h.title}</b>
+                <span>{h.text}</span>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      </div>
     </main>
   );
 }

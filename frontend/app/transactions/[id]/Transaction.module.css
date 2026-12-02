@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-top: -10px;
+  margin-top: -14px;
   color: var(--muted);
   font-size: 0.9375rem;
   font-weight: 500;
@@ -10,58 +10,37 @@
 
 @media (hover: hover) and (pointer: fine) {
   .back:hover {
-    color: var(--text);
+    color: var(--ink);
   }
 }
 
+/* Headline in words on the wide side; the transfer slip, the one object here, on the narrow side. */
 .hero {
-  margin-top: 14px;
+  margin-top: 12px;
+  row-gap: 32px;
+  align-items: start;
 }
 
-.mark {
-  margin-bottom: 16px;
+.headline {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 
-.dir {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  overflow-wrap: anywhere;
+.slipCol {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 
-.dir b {
-  display: block;
-  color: var(--text);
-  font-weight: 600;
-}
-
-.acct {
-  display: block;
-  font-size: 0.8125rem;
-}
-
-/* The amount is the headline of this page, in the display face. */
-h1.amount {
-  margin-top: 14px;
-  font-size: clamp(2.75rem, 12vw, 4.25rem);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.02;
-  font-variant-numeric: tabular-nums lining-nums;
-  overflow-wrap: anywhere;
-}
-
-h1.amount.in {
-  color: var(--positive);
-}
-
-/* A transfer that did not stand shows its amount struck through, so nothing reads as money that moved. */
-h1.amount.void {
-  color: var(--muted);
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
+@media (min-width: 1024px) {
+  .headline {
+    grid-column: 1 / span 7;
+    padding-top: 16px;
+  }
+  .slipCol {
+    grid-column: 9 / span 4;
+    position: sticky;
+    top: calc(var(--topbar-h) + 24px);
+  }
 }
 
 .line {
@@ -69,7 +48,6 @@ h1.amount.void {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  margin-top: 14px;
   font-size: 0.9375rem;
 }
 
@@ -77,14 +55,29 @@ h1.amount.void {
   color: var(--muted);
 }
 
+.title {
+  margin-top: 14px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.5rem, 1.4rem + 4.6vw, 4.5rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  font-optical-sizing: auto;
+  overflow-wrap: anywhere;
+}
+
 .lead {
-  margin-top: 16px;
+  margin-top: 18px;
   max-width: 34em;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
+}
+
+.headline :global(.notice) {
+  max-width: 34em;
 }
 
 .sub {
-  margin-top: 8px;
+  margin-top: 10px;
   max-width: 34em;
   color: var(--muted);
   font-size: 0.9375rem;
@@ -106,46 +99,196 @@ h1.amount.void {
   text-underline-offset: 3px;
 }
 
-/* The one place the page asks for something: a raised card with a brand edge. */
-.verify {
-  margin-top: 28px;
-  padding: 24px;
-  border-color: var(--brand);
-  box-shadow: 0 0 0 4px var(--brand-tint), var(--shadow-1);
+/* ---- The slip: a transfer summary, set like a printed receipt ---- */
+.slip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 26px 26px 34px;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
 }
 
-.verify h2 {
-  font-size: 1.25rem;
+.slipArt {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  width: 100%;
+  height: 54px;
+  color: var(--teal-700);
+  opacity: 0.22;
+  mask-image: linear-gradient(to bottom, black, transparent);
 }
 
-.verify .hint {
-  margin-top: 6px;
+.slipWho {
+  margin-top: 2px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.amount {
+  margin-top: 18px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.5rem, 9vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.amount.long {
+  font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.25rem);
+}
+
+.amount.in {
+  color: var(--positive);
+}
+
+/* A transfer that did not stand shows its amount struck through, so nothing reads as money that moved. */
+.amount.void {
   color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.slipFacts {
+  margin: 18px 0 0;
+  border-top: 3px double var(--rule-strong);
+}
+
+.slipFacts > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dotted var(--rule-strong);
   font-size: 0.9375rem;
 }
 
+.slipFacts dt {
+  color: var(--muted);
+  flex: none;
+}
+
+.slipFacts dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.slipMicro {
+  left: 14px;
+  right: 14px;
+  bottom: 8px;
+  width: calc(100% - 28px);
+}
+
+/* The stamp: brass ink pressed once when the transfer is completed. */
+.stamp {
+  position: absolute;
+  right: 18px;
+  top: 74px;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 6px 12px 5px;
+  border: 2px solid var(--brass-text);
+  border-radius: 3px;
+  color: var(--brass-text);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  transform: rotate(-7deg);
+  opacity: 0.9;
+  animation: press var(--dur-stamp) var(--ease-out) both;
+}
+
+.stamp span:last-child {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    animation: none;
+  }
+}
+
+/* ---- The code: the one place the page asks something of you ---- */
+.codeRowWrap {
+  margin-top: 56px;
+}
+
+.codeCol {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1024px) {
+  .codeCol {
+    grid-column: 1 / span 7;
+  }
+}
+
+.verify {
+  padding: 28px 0 8px;
+  border-top: 3px double var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.verifyTitle {
+  margin-top: 6px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.hint {
+  margin-top: 10px;
+  max-width: 34em;
+  color: var(--muted);
+}
+
 .codeRow {
-  margin-top: 18px;
+  margin-top: 22px;
   display: grid;
   gap: 8px;
 }
 
 .count {
-  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.8125rem;
   color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.verify :global(.notice) {
+  margin-top: 18px;
 }
 
 .verifyActions {
-  margin-top: 18px;
+  margin: 18px 0 20px;
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 4px;
 }
 
 .error {
   margin-top: 4px;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   color: var(--attention);
 }
@@ -155,24 +298,65 @@ h1.amount.void {
   font-weight: 700;
 }
 
-.steps {
-  margin-top: 12px;
-  padding: 20px 20px 22px;
+/* ---- Below: the ledger on seven columns, notes on four ---- */
+.below {
+  margin-top: 64px;
+  row-gap: 48px;
+  align-items: start;
 }
 
-.facts {
-  margin-top: 12px;
-  padding: 4px 20px;
+.stepsCol {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 
-@media (max-width: 480px) {
-  .verify {
-    padding: 20px 16px;
+.notes {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .stepsCol {
+    grid-column: 1 / span 7;
   }
-  .steps {
-    padding: 16px;
+  .notes {
+    grid-column: 9 / span 4;
+    padding-top: 6px;
   }
-  .facts {
-    padding: 4px 16px;
-  }
+}
+
+.h2 {
+  margin-bottom: 14px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+}
+
+.noteHead {
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.reasons {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reasons li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.reasons li::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 1px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: var(--brass-500);
 }

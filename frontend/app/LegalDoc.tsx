@@ -10,7 +10,7 @@ export interface LegalSection {
 /** A long-form reading page: serif title, a quiet contents list beside it on wide screens, plain sections. */
 export default function LegalDoc({ title, summary, sections, other }: { title: string; summary: string; sections: LegalSection[]; other: { href: string; label: string } }) {
   return (
-    <main className={`page ${s.doc}`}>
+    <main id="main" className={`page ${s.doc}`}>
       <header className={s.head}>
         <h1 className="page-title">{title}</h1>
         <p className={s.summary}>{summary}</p>

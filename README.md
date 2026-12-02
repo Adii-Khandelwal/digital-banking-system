@@ -370,7 +370,7 @@ The backend flow was exercised end to end against the running services: account 
 
 ## The design
 
-The front end is built around one idea: **an engraved passbook**. Deep teal and brass, a fine banknote-style line pattern drawn from formulas, and a serif for the big numbers. Every status is a small shape *and* a word, so nothing depends on colour alone. All text meets 4.5:1 contrast in both themes, and a test reads the colour tokens to keep it that way. The words are written for someone who knows nothing about the technology underneath.
+The front end is built around one idea: **an engraved passbook**. Deep teal and brass, a fine banknote-style line pattern drawn from formulas (each account number prints its own, with microprint and a brass foil on the card), and a serif for the big numbers, set as printed ledgers with dotted leaders and a running balance. Every status is a small shape *and* a word, so nothing depends on colour alone. All text meets 4.5:1 contrast in both themes, and a test reads the colour tokens to keep it that way. The words are written for someone who knows nothing about the technology underneath. The reasoning is in [`docs/redesign/BRIEF.md`](docs/redesign/BRIEF.md), the before and after screens are in `docs/redesign/`, and `npm run dev` serves a `/design` page with the tokens, measured contrast and every component state.
 
 <br>
 

@@ -12,12 +12,45 @@
   color: var(--muted);
 }
 
+.head {
+  align-items: end;
+  row-gap: 20px;
+  margin-bottom: 8px;
+}
+
+.headMain {
+  grid-column: 1 / -1;
+}
+
+.headSide {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+@media (min-width: 1024px) {
+  .headMain {
+    grid-column: 1 / span 8;
+  }
+  .headSide {
+    grid-column: 9 / span 4;
+    justify-items: end;
+    text-align: right;
+  }
+}
+
+.today {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
 /* The statement sits on its own sheet, like a printed passbook page. */
 .paper {
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xs);
   padding: 0 24px 20px;
 }
 
@@ -33,14 +66,15 @@
 
 /* Month headings sit inside the one table, so the columns stay aligned across months. */
 .statement :global(.ledger-table) tbody tr.month th {
-  padding: 28px 0 10px;
-  border-bottom: 3px double var(--edge);
+  padding: 28px 0 8px;
+  border-bottom: 1px solid var(--rule-strong);
   background: var(--surface);
-  color: var(--text);
+  color: var(--ink);
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 400;
   letter-spacing: -0.01em;
+  text-transform: none;
 }
 
 .monthline {
@@ -55,10 +89,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 16px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 400;
   letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--muted);
 }
 
@@ -70,18 +104,10 @@
   display: table-row;
 }
 
-@media (min-width: 720px) {
-  .statement :global(.ledger-table) tbody tr.month th {
-    position: sticky;
-    top: 60px;
-    z-index: 1;
-  }
-}
-
-@media (min-width: 1000px) {
-  .statement :global(.ledger-table) tbody tr.month th {
-    top: 0;
-  }
+.statement :global(.ledger-table) tbody tr.month th {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 1;
 }
 
 @media (max-width: 719px) {

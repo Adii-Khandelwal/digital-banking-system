@@ -3,6 +3,8 @@
  * a pale ground, one brass detail. Decorative unless given a label; the words beside it carry the meaning.
  */
 
+import Guilloche from "./Guilloche";
+
 export type EmptyKind = "transactions" | "topups" | "waiting" | "notfound";
 
 const ART: Record<EmptyKind, React.ReactNode> = {
@@ -46,22 +48,16 @@ const ART: Record<EmptyKind, React.ReactNode> = {
   ),
 };
 
-export default function EmptyArt({ kind, size = 160, label }: { kind: EmptyKind; size?: number; label?: string }) {
+/** An engraved seal (a rosette drawn from the kind) with a small line drawing in its medallion; `bare` leaves out the rosette when a larger engraving sits behind it. The words beside it carry the meaning. */
+export default function EmptyArt({ kind, size = 160, label, bare }: { kind: EmptyKind; size?: number; label?: string; bare?: boolean }) {
+  const box = Math.round(size * 0.75);
   return (
-    <svg
-      className="empty-art"
-      viewBox="0 0 160 120"
-      width={size}
-      height={(size * 3) / 4}
-      fill="none"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
-      focusable="false"
-    >
-      <ellipse className="ea-ground" cx="80" cy="106" rx="54" ry="5" />
-      {ART[kind]}
-    </svg>
+    <span className="empty-art empty-seal" style={{ width: box, height: box }} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
+      {!bare && <Guilloche variant="rosette" seed={`empty:${kind}`} density={0.8} className="empty-seal-art" />}
+      <span className="empty-seal-disc" />
+      <svg viewBox="30 10 100 100" width="46%" height="46%" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" focusable="false" aria-hidden="true">
+        {ART[kind]}
+      </svg>
+    </span>
   );
 }

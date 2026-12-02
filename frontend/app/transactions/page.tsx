@@ -6,12 +6,14 @@ import EmptyArt from "@/components/EmptyArt";
 import PageTitle from "@/components/PageTitle";
 import RequireAccount from "@/components/RequireAccount";
 import { LedgerSkeleton } from "@/components/Skeleton";
-import TransactionRow, { LedgerTable, counterparty, directionOf } from "@/components/TransactionRow";
+import { Money } from "@/components/Money";
+import TransactionRow, { LedgerTable, TopupRow, counterparty, directionOf } from "@/components/TransactionRow";
 import { api } from "@/lib/api";
-import { formatMoney } from "@/lib/money";
+import { buildEntries, withBalances, type BalancedEntry } from "@/lib/statement";
+import { formatDate, formatMoney, groupAccount } from "@/lib/money";
 import { matchesAll } from "@/lib/searchMatch";
 import { transactionStatus } from "@/lib/status";
-import type { Account, Transaction } from "@/lib/types";
+import type { Account, Payment, Transaction } from "@/lib/types";
 import { useSlashFocus } from "@/lib/useSlashFocus";
 import styles from "./transactions.module.css";
 
@@ -28,13 +30,15 @@ const count = (n: number) => n.toLocaleString("en-IN");
 const noun = (n: number) => `${count(n)} ${n === 1 ? "transaction" : "transactions"}`;
 const monthFmt = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric" });
 
-const time = (t: Transaction) => (t.createdAt ? new Date(t.createdAt).getTime() || 0 : 0);
-
-const inTab = (t: Transaction, id: Tab, me: string) => id === "all" || (id === "attention" ? transactionStatus(t.status).attention : directionOf(t, me) === id);
+const inTab = (e: BalancedEntry, id: Tab, me: string) => {
+  if (id === "all") return true;
+  if (!e.tx) return id === "received"; // a top-up is money in and never needs attention
+  return id === "attention" ? transactionStatus(e.tx.status).attention : directionOf(e.tx, me) === id;
+};
 
 /** Month heading text and a sortable key; undated rows go last. */
-function monthOf(t: Transaction): { key: string; label: string } {
-  const ms = time(t);
+function monthOf(e: { ms: number }): { key: string; label: string } {
+  const ms = e.ms;
   if (!ms) return { key: "none", label: "No date" };
   const d = new Date(ms);
   return { key: `${d.getFullYear()}-${d.getMonth()}`, label: monthFmt.format(d) };
@@ -43,6 +47,7 @@ function monthOf(t: Transaction): { key: string; label: string } {
 function List({ account }: { account: Account }) {
   const me = account.accountNumber;
   const [rows, setRows] = useState<Transaction[] | null>(null);
+  const [payments, setPayments] = useState<Payment[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<Tab>("all");
@@ -55,8 +60,13 @@ function List({ account }: { account: Account }) {
     setFailed(false);
     api
       .getTransactions(me)
-      .then((r) => setRows([...r].sort((a, b) => time(b) - time(a))))
+      .then(setRows)
       .catch(() => setFailed(true));
+    // Top-ups are lines on the statement too; without them the running balance would not add up, so it is left out.
+    api
+      .getPayments(me)
+      .then(setPayments)
+      .catch(() => setPayments(null));
   }, [me]);
 
   useEffect(() => {
@@ -64,23 +74,25 @@ function List({ account }: { account: Account }) {
   }, [load]);
 
   // Rows that match the search; the tab counts are taken from these so they always add up with what is listed.
+  const entries = useMemo(() => (rows ? withBalances(buildEntries(rows, payments ?? [], me), account.balance) : []), [rows, payments, me, account.balance]);
   const matching = useMemo(() => {
-    if (!rows) return [];
-    if (!query.trim()) return rows;
-    return rows.filter((t) => matchesAll([t.description ?? "", counterparty(t, me), transactionStatus(t.status).label, formatMoney(t.amount), t.referenceNumber ?? ""].join(" "), query));
-  }, [rows, query, me]);
+    if (!query.trim()) return entries;
+    return entries.filter((e) =>
+      matchesAll(e.tx ? [e.tx.description ?? "", counterparty(e.tx, me), transactionStatus(e.tx.status).label, formatMoney(e.tx.amount), e.tx.referenceNumber ?? ""].join(" ") : ["Money added", "Added to your account", formatMoney(e.pay!.amount)].join(" "), query),
+    );
+  }, [entries, query, me]);
 
   const counts = useMemo(() => Object.fromEntries(TABS.map((x) => [x.id, matching.filter((t) => inTab(t, x.id, me)).length])) as Record<Tab, number>, [matching, me]);
   const shown = useMemo(() => matching.filter((t) => inTab(t, tab, me)), [matching, tab, me]);
   const page = shown.slice(0, limit);
 
   const groups = useMemo(() => {
-    const out: { key: string; label: string; rows: Transaction[] }[] = [];
-    for (const t of page) {
-      const m = monthOf(t);
+    const out: { key: string; label: string; rows: BalancedEntry[] }[] = [];
+    for (const e of page) {
+      const m = monthOf(e);
       const last = out[out.length - 1];
-      if (last && last.key === m.key) last.rows.push(t);
-      else out.push({ ...m, rows: [t] });
+      if (last && last.key === m.key) last.rows.push(e);
+      else out.push({ ...m, rows: [e] });
     }
     return out;
   }, [page]);
@@ -88,12 +100,12 @@ function List({ account }: { account: Account }) {
   // Completed money in and out per month, over everything that matches (not just the rows shown so far), in paise.
   const totals = useMemo(() => {
     const m = new Map<string, { inn: number; out: number }>();
-    for (const t of shown) {
-      if (t.status !== "COMPLETED") continue;
-      const k = monthOf(t).key;
+    for (const x of shown) {
+      if (x.tx && x.tx.status !== "COMPLETED") continue;
+      const k = monthOf(x).key;
       const e = m.get(k) ?? { inn: 0, out: 0 };
-      const p = Math.round(t.amount * 100);
-      if (directionOf(t, me) === "sent") e.out += p;
+      const p = x.tx ? Math.round(x.tx.amount * 100) : Math.round(x.pay!.amount * 100);
+      if (x.tx && directionOf(x.tx, me) === "sent") e.out += p;
       else e.inn += p;
       m.set(k, e);
     }
@@ -109,7 +121,7 @@ function List({ account }: { account: Account }) {
   const tabLabel = TABS.find((x) => x.id === tab)!.label.toLowerCase();
 
   let status = "Loading";
-  if (rows) status = filtered ? `${count(shown.length)} of ${noun(rows.length)}` : noun(rows.length);
+  if (rows) status = filtered ? `${count(shown.length)} of ${noun(entries.length)}` : noun(entries.length);
 
   return (
     <>
@@ -174,7 +186,7 @@ function List({ account }: { account: Account }) {
         </div>
       )}
       {!failed && !rows && <LedgerSkeleton rows={6} />}
-      {rows && rows.length === 0 && (
+      {rows && entries.length === 0 && (
         <div className={`panel ${styles.state}`}>
           <div className="empty-state">
             <EmptyArt kind="transactions" />
@@ -191,7 +203,7 @@ function List({ account }: { account: Account }) {
           </div>
         </div>
       )}
-      {rows && rows.length > 0 && shown.length === 0 && (
+      {rows && entries.length > 0 && shown.length === 0 && (
         <div className={`panel fade-in ${styles.state}`}>
           <div className="empty-state">
             <EmptyArt kind="notfound" />
@@ -207,24 +219,34 @@ function List({ account }: { account: Account }) {
       )}
       {page.length > 0 && (
         <div ref={list} className={`${styles.statement} ${styles.paper}`}>
-          <LedgerTable>
+          <LedgerTable balance={payments !== null} caption="Statement">
             {groups.flatMap((g) => [
               <tr key={`m-${g.key}`} className={styles.month}>
-                <th scope="colgroup" colSpan={4}>
+                <th scope="colgroup" colSpan={payments !== null ? 4 : 3}>
                   <div className={styles.monthline}>
                     <span>{g.label}</span>
                     <span className={styles.totals}>
                       {totals.get(g.key) && (
                         <>
-                          {totals.get(g.key)!.inn > 0 && <span className={styles.in}>In +{formatMoney(totals.get(g.key)!.inn / 100)}</span>}
-                          {totals.get(g.key)!.out > 0 && <span>Out −{formatMoney(totals.get(g.key)!.out / 100)}</span>}
+                          {totals.get(g.key)!.inn > 0 && (
+                            <span className={styles.in}>
+                              In <Money value={totals.get(g.key)!.inn / 100} sign="+" />
+                            </span>
+                          )}
+                          {totals.get(g.key)!.out > 0 && (
+                            <span>
+                              Out <Money value={totals.get(g.key)!.out / 100} sign="-" />
+                            </span>
+                          )}
                         </>
                       )}
                     </span>
                   </div>
                 </th>
               </tr>,
-              ...g.rows.map((t) => <TransactionRow key={t.id} t={t} me={me} short />),
+              ...g.rows.map((e) =>
+                e.tx ? <TransactionRow key={e.id} t={e.tx} me={me} short balance={payments !== null ? e.after : undefined} /> : <TopupRow key={e.id} p={e.pay!} short balance={payments !== null ? e.after : undefined} />,
+              ),
             ])}
           </LedgerTable>
           {shown.length > page.length && (
@@ -245,10 +267,32 @@ function List({ account }: { account: Account }) {
 
 export default function TransactionsPage() {
   return (
-    <main className="page">
-      <PageTitle className="page-title">Transactions</PageTitle>
-      <p className="page-lead">Every payment in and out of your account, newest first, grouped by month.</p>
-      <RequireAccount fallback={<LedgerSkeleton rows={6} />}>{(a) => <List account={a} />}</RequireAccount>
+    <main id="main" className="page">
+      <RequireAccount fallback={<LedgerSkeleton rows={6} />}>
+        {(a) => (
+          <>
+            <header className={`grid ${styles.head}`}>
+              <div className={styles.headMain}>
+                <PageTitle className="page-title">Statement</PageTitle>
+                <p className="page-lead">Every payment in and out of your account, newest first, month by month, with the balance after each line.</p>
+              </div>
+              <div className={`${styles.headSide} no-print`}>
+                <p className="label">Balance today</p>
+                <p className={styles.today}>
+                  <Money value={a.balance} />
+                </p>
+                <button type="button" className="text-button" onClick={() => window.print()}>
+                  Print this statement
+                </button>
+              </div>
+              <p className="print-only">
+                {a.accountHolderName}, account {groupAccount(a.accountNumber)}. Printed {formatDate(new Date().toISOString())}.
+              </p>
+            </header>
+            <List account={a} />
+          </>
+        )}
+      </RequireAccount>
     </main>
   );
 }

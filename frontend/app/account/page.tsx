@@ -3,19 +3,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
-import Avatar from "@/components/Avatar";
 import BalanceChart from "@/components/BalanceChart";
 import EmptyArt from "@/components/EmptyArt";
-import Guilloche from "@/components/Guilloche";
 import Icon from "@/components/Icon";
-import { Balance } from "@/components/Money";
-import PageTitle from "@/components/PageTitle";
+import { Money } from "@/components/Money";
+import PassbookCard from "@/components/PassbookCard";
 import RequireAccount from "@/components/RequireAccount";
 import Skeleton, { LedgerSkeleton } from "@/components/Skeleton";
 import TransactionRow, { LedgerTable } from "@/components/TransactionRow";
 import { api } from "@/lib/api";
 import { balanceHistory } from "@/lib/balanceHistory";
-import { formatDate, formatMoney, groupAccount } from "@/lib/money";
+import { formatDate, groupAccount } from "@/lib/money";
 import type { Account, Payment, Transaction } from "@/lib/types";
 import styles from "./account.module.css";
 
@@ -37,40 +35,17 @@ function flows(rows: Transaction[], me: string) {
   return { inn: inn / 100, out: out / 100 };
 }
 
-function CopyNumber({ value }: { value: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      className={`copy-account ${styles.copy}`}
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          setDone(true);
-          setTimeout(() => setDone(false), 1800);
-        } catch {}
-      }}
-    >
-      <span className="passbook-number">{groupAccount(value)}</span>
-      <Icon name={done ? "check" : "copy"} size={16} />
-      <span className="sr-only" aria-live="polite">
-        {done ? "Copied" : "Copy account number"}
-      </span>
-    </button>
-  );
-}
-
 function Flows({ rows, me }: { rows: Transaction[] | null; me: string }) {
   const f = rows ? flows(rows, me) : null;
   return (
-    <dl className={`panel ${styles.flows}`} aria-label={`Completed transfers, last ${DAYS} days`}>
+    <dl className={styles.flows} aria-label={`Completed transfers, last ${DAYS} days`}>
       <div>
-        <dt>Money in, last {DAYS} days</dt>
-        <dd className={`mono ${styles.in}`}>{f ? (f.inn ? `+${formatMoney(f.inn)}` : formatMoney(0)) : <Skeleton w={96} h={20} />}</dd>
+        <dt className="label">In, last {DAYS} days</dt>
+        <dd className={styles.in}>{f ? <Money value={f.inn} sign={f.inn ? "+" : "none"} /> : <Skeleton w={110} h={28} />}</dd>
       </div>
       <div>
-        <dt>Money out, last {DAYS} days</dt>
-        <dd className="mono">{f ? (f.out ? `−${formatMoney(f.out)}` : formatMoney(0)) : <Skeleton w={96} h={20} />}</dd>
+        <dt className="label">Out, last {DAYS} days</dt>
+        <dd>{f ? <Money value={f.out} sign={f.out ? "-" : "none"} /> : <Skeleton w={110} h={28} />}</dd>
       </div>
     </dl>
   );
@@ -89,18 +64,19 @@ function SendAgain({ rows, me }: { rows: Transaction[]; me: string }) {
   const list = recipients(rows, me);
   if (list.length === 0) return null;
   return (
-    <section className="section" aria-labelledby="again-h">
-      <h2 id="again-h">Send again</h2>
-      <ul className={`panel ${styles.again}`}>
+    <section className={styles.again} aria-labelledby="again-h">
+      <h2 id="again-h" className="label">
+        Send again
+      </h2>
+      <ul>
         {list.map(([num, at]) => (
           <li key={num}>
             <Link href={`/send?to=${num}`} prefetch={false} className={styles.person}>
-              <Avatar digits={num} size={40} />
               <span className={styles.who}>
-                <span>Account ending {num.slice(-4)}</span>
+                <span className={styles.num}>{groupAccount(num)}</span>
                 <span className={styles.when}>Last sent {formatDate(at)}</span>
               </span>
-              <Icon name="send" size={18} />
+              <Icon name="send" size={16} />
             </Link>
           </li>
         ))}
@@ -199,31 +175,32 @@ function Dashboard({ a }: { a: Account }) {
 
   return (
     <>
-      <section className={`passbook ${styles.cover}`} aria-label="Your account">
-        <Guilloche variant="band" />
-        <Guilloche variant="rosette" />
-        <p className="passbook-label">{TYPE_LABEL[a.accountType] ?? "Account"}</p>
-        <PageTitle className={styles.holder}>{a.accountHolderName}</PageTitle>
-        <p className={`passbook-label ${styles.balanceLabel}`}>Available balance</p>
-        <Balance value={a.balance} />
-        <div className={styles.meta}>
-          <CopyNumber value={a.accountNumber} />
-          <span className={`${styles.state}${a.status !== "ACTIVE" ? " " + styles.stateBad : ""}`}>
-            <span className={`mark ${a.status === "ACTIVE" ? "done" : "stopped"}`} aria-hidden="true" />
-            {STATUS_LABEL[a.status] ?? a.status}
-          </span>
+      <div className={`grid ${styles.stage}`}>
+        <div className={styles.card}>
+          <PassbookCard
+            number={a.accountNumber}
+            holder={a.accountHolderName}
+            kind={TYPE_LABEL[a.accountType] ?? "Account"}
+            balance={a.balance}
+            issued={a.createdAt}
+            statusLabel={STATUS_LABEL[a.status] ?? a.status}
+            stopped={a.status !== "ACTIVE"}
+          >
+            <Link href="/send" className="btn">
+              <Icon name="send" size={18} />
+              Send
+            </Link>
+            <Link href="/add-money" className="btn cta-quiet">
+              <Icon name="plus" size={18} />
+              Add money
+            </Link>
+          </PassbookCard>
         </div>
-        <div className={styles.cta}>
-          <Link href="/send" className="btn">
-            <Icon name="send" size={18} />
-            Send money
-          </Link>
-          <Link href="/add-money" className="btn cta-quiet">
-            <Icon name="plus" size={18} />
-            Add money
-          </Link>
-        </div>
-      </section>
+        <aside className={styles.notes} aria-label="Last 30 days and people you send to">
+          <Flows rows={failed ? [] : rows} me={me} />
+          {rows && <SendAgain rows={rows} me={me} />}
+        </aside>
+      </div>
 
       {blocked && (
         <div className="notice alert" role="alert">
@@ -249,7 +226,7 @@ function Dashboard({ a }: { a: Account }) {
       ) : (
         <div className={styles.body}>
           <div className={styles.main}>
-            <section className={`panel ${styles.chart}`} aria-label="Balance over time">
+            <section className={styles.chart} aria-label="Balance over time">
               {points === null ? <Skeleton h={230} /> : failed ? <p className="chart-empty">We cannot draw your balance history right now.</p> : <BalanceChart points={points} title="Balance over time" height={168} />}
             </section>
 
@@ -265,12 +242,10 @@ function Dashboard({ a }: { a: Account }) {
           </div>
 
           <aside className={styles.side}>
-            <section aria-label="Last 30 days">
-              <Flows rows={failed ? [] : rows} me={me} />
-            </section>
-            {rows && <SendAgain rows={rows} me={me} />}
-            <section className="section" aria-labelledby="details-h">
-              <h2 id="details-h">Account details</h2>
+            <section aria-labelledby="details-h">
+              <h2 id="details-h" className="label">
+                Account details
+              </h2>
               <dl className="facts">
                 <div>
                   <dt>Holder</dt>
@@ -301,7 +276,7 @@ function Dashboard({ a }: { a: Account }) {
 
 export default function AccountPage() {
   return (
-    <main className="page">
+    <main id="main" className="page">
       <RequireAccount fallback={<Loading />}>{(a) => <Dashboard a={a} />}</RequireAccount>
     </main>
   );

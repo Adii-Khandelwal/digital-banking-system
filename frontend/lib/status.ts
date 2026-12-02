@@ -1,11 +1,14 @@
 import type { PaymentStatus, TransactionStatus } from "./types";
 
 /** `shape` is what the reader sees besides the word: state is never shown by colour alone. */
-export type Shape = "done" | "active" | "waiting" | "stopped";
+export type Shape = "done" | "active" | "waiting" | "stopped" | "held" | "code" | "refunded";
+export type Tone = "teal" | "positive" | "brass" | "muted" | "alert";
 
 export interface StatusInfo {
   label: string;
   shape: Shape;
+  /** Hue; a shape and a word always go with it. */
+  tone: Tone;
   /** Needs the reader to do something or know something. */
   attention: boolean;
   /** Still moving: keep polling. */
@@ -14,29 +17,30 @@ export interface StatusInfo {
 }
 
 export const TRANSACTION_STATUS: Record<TransactionStatus, StatusInfo> = {
-  PENDING: { label: "Pending", shape: "waiting", attention: false, live: true, explain: "The transfer is waiting to start." },
-  PROCESSING: { label: "Checking", shape: "active", attention: false, live: true, explain: "The money has left your balance and we are checking the transfer. This takes a few seconds." },
+  PENDING: { label: "Held", shape: "held", tone: "teal", attention: false, live: true, explain: "The transfer is waiting to start." },
+  PROCESSING: { label: "Held", shape: "held", tone: "teal", attention: false, live: true, explain: "The money has left your balance and we are checking the transfer. This takes a few seconds." },
   PENDING_VERIFICATION: {
-    label: "Needs a code",
-    shape: "active",
+    label: "Needs code",
+    shape: "code",
+    tone: "brass",
     attention: true,
     live: false,
     explain: "This transfer looked unusual. Enter the 6-digit code we sent to confirm it is you.",
   },
-  COMPLETED: { label: "Completed", shape: "done", attention: false, live: false, explain: "The money has reached the receiver." },
-  FAILED: { label: "Failed", shape: "stopped", attention: true, live: false, explain: "The transfer did not go through." },
-  FLAGGED: { label: "Refunded", shape: "stopped", attention: true, live: false, explain: "The transfer was cancelled and the money went back to the sender." },
+  COMPLETED: { label: "Completed", shape: "done", tone: "positive", attention: false, live: false, explain: "The money has reached the receiver." },
+  FAILED: { label: "Failed", shape: "stopped", tone: "alert", attention: true, live: false, explain: "The transfer did not go through." },
+  FLAGGED: { label: "Refunded", shape: "refunded", tone: "muted", attention: true, live: false, explain: "The transfer was cancelled and the money went back to the sender." },
 };
 
 export const PAYMENT_STATUS: Record<PaymentStatus, StatusInfo> = {
-  CREATED: { label: "Not paid", shape: "waiting", attention: false, live: false, explain: "You started a payment but it was not completed." },
-  PENDING: { label: "Pending", shape: "active", attention: false, live: true, explain: "We are waiting for the payment to be confirmed." },
-  COMPLETED: { label: "Added", shape: "done", attention: false, live: false, explain: "The money was added to your account." },
-  FAILED: { label: "Failed", shape: "stopped", attention: true, live: false, explain: "The payment did not go through." },
-  REFUNDED: { label: "Refunded", shape: "stopped", attention: false, live: false, explain: "The payment was refunded." },
+  CREATED: { label: "Not paid", shape: "waiting", tone: "muted", attention: false, live: false, explain: "You started a payment but it was not completed." },
+  PENDING: { label: "Held", shape: "held", tone: "teal", attention: false, live: true, explain: "We are waiting for the payment to be confirmed." },
+  COMPLETED: { label: "Added", shape: "done", tone: "positive", attention: false, live: false, explain: "The money was added to your account." },
+  FAILED: { label: "Failed", shape: "stopped", tone: "alert", attention: true, live: false, explain: "The payment did not go through." },
+  REFUNDED: { label: "Refunded", shape: "refunded", tone: "muted", attention: false, live: false, explain: "The payment was refunded." },
 };
 
-const FALLBACK: StatusInfo = { label: "Unknown", shape: "waiting", attention: false, live: false, explain: "" };
+const FALLBACK: StatusInfo = { label: "Unknown", shape: "waiting", tone: "muted", attention: false, live: false, explain: "" };
 export const transactionStatus = (s: string): StatusInfo => TRANSACTION_STATUS[s as TransactionStatus] ?? FALLBACK;
 export const paymentStatus = (s: string): StatusInfo => PAYMENT_STATUS[s as PaymentStatus] ?? FALLBACK;
 
@@ -45,6 +49,8 @@ export interface Step {
   title: string;
   detail: string;
   state: StepState;
+  /** When it happened, when the page knows (the services keep only the start and the end). */
+  at?: string | null;
 }
 
 /** The saga as the sender sees it, derived from the status alone (the backend keeps no step log). */

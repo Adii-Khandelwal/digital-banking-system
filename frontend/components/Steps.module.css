@@ -2,84 +2,95 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  border-top: 3px double var(--rule-strong);
 }
 
 .step {
   position: relative;
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
-  column-gap: 12px;
-  row-gap: 1px;
-  padding-bottom: 22px;
+  grid-template-columns: 7.25rem 22px minmax(0, 1fr);
+  column-gap: 14px;
+  padding: 18px 0 20px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .step:last-child {
-  padding-bottom: 0;
+  border-bottom: 3px double var(--rule-strong);
 }
 
-/* The rail runs from this dot to the next one. */
+.time {
+  padding-top: 2px;
+  font-size: 0.8125rem;
+  line-height: 22px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The rail runs from this marker to the next one. */
 .step:not(:last-child)::before {
   content: "";
   position: absolute;
-  left: 10.5px;
-  top: 26px;
-  bottom: 4px;
+  left: calc(7.25rem + 14px + 10.5px);
+  top: 46px;
+  bottom: -18px;
   width: 1px;
-  background: var(--edge);
-}
-
-.step.done:not(:last-child)::before {
-  background: var(--positive);
-  opacity: 0.55;
+  background: var(--rule-strong);
 }
 
 .step.next:not(:last-child)::before {
   background: none;
-  border-left: 1px dashed var(--edge);
   width: 0;
+  border-left: 1px dashed var(--rule-strong);
 }
 
 .dot {
-  grid-row: 1;
   width: 22px;
   height: 22px;
   display: grid;
   place-items: center;
-  color: var(--text);
+  color: var(--ink);
+  background: var(--paper);
+  position: relative;
+  z-index: 1;
 }
 
 .next .dot {
   color: var(--muted);
 }
 
-.dot:has(:global(.mark.done)) {
+.done .dot {
   color: var(--positive);
 }
 
 .now .dot {
-  color: var(--brand);
+  color: var(--teal-700);
+}
+
+.body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 
 .title {
-  grid-row: 1;
-  grid-column: 2;
-  min-height: 22px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 1.0625rem;
   font-weight: 500;
   line-height: 22px;
 }
 
 .state {
-  grid-row: 1;
-  grid-column: 3;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 22px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
 .now .state {
-  color: var(--brand);
-  font-weight: 600;
+  color: var(--teal-700);
 }
 
 .now .title {
@@ -91,8 +102,6 @@
 }
 
 .detail {
-  grid-row: 2;
-  grid-column: 2 / -1;
   color: var(--muted);
   font-size: 0.9375rem;
 }
@@ -110,6 +119,48 @@
 @keyframes breathe {
   50% {
     opacity: 0.35;
+  }
+}
+
+/* No times to show (a sample, a plan): the rail sits at the left edge. */
+.untimed .step {
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+
+.untimed .time {
+  display: none;
+}
+
+.untimed .step:not(:last-child)::before {
+  left: 10.5px;
+}
+
+@media (max-width: 639px) {
+  .step {
+    grid-template-columns: 22px minmax(0, 1fr);
+    padding: 14px 0 16px;
+  }
+  .time {
+    grid-column: 2;
+    grid-row: 2;
+    line-height: 1.4;
+    padding-top: 2px;
+  }
+  .dot {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .body {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .step:not(:last-child)::before {
+    left: 10.5px;
+    top: 40px;
+    bottom: -14px;
+  }
+  .time:empty {
+    display: none;
   }
 }
 

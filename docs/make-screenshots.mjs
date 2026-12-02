@@ -22,6 +22,10 @@ const txs = [
   inc("t8", "998877665544", 52000, "October salary", "2026-10-28T10:00:00"),
   tx("t9", "COMPLETED", { amount: 18000, description: "Rent", createdAt: "2026-11-01T09:05:00", completedAt: "2026-11-01T09:05:02" }),
 ];
+// The held transfer is a minute old, so its countdown is mid-way in the screenshot.
+const pad = (n) => String(n).padStart(2, "0");
+const d0 = new Date(Date.now() - 60_000);
+txs[0].createdAt = `${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-${pad(d0.getDate())}T${pad(d0.getHours())}:${pad(d0.getMinutes())}:${pad(d0.getSeconds())}`;
 const byId = Object.fromEntries(txs.map((t) => [t.id, t]));
 const payments = [{ id: "p1", razorpayOrderId: "order_1", razorpayPaymentId: "pay_1", accountNumber: ME, amount: 5000, currency: "INR", status: "COMPLETED", description: "Added money", failureReason: null, createdAt: "2026-11-20T10:05:00" }];
 

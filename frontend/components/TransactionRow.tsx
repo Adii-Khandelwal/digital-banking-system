@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { Money } from "./Money";
 import StatusMark from "./StatusMark";
 import { formatDate, formatMoney, groupAccount } from "@/lib/money";
 import styles from "./TransactionRow.module.css";
-import { transactionStatus } from "@/lib/status";
-import type { Transaction } from "@/lib/types";
+import { paymentStatus, transactionStatus } from "@/lib/status";
+import type { Payment, Transaction } from "@/lib/types";
 
 export type Direction = "sent" | "received";
 export const directionOf = (t: Transaction, me: string): Direction => (t.senderAccountNumber === me ? "sent" : "received");
@@ -26,18 +27,23 @@ export function shortDateTime(iso: string | null): string {
   return Number.isNaN(d.getTime()) ? "" : shortFmt.format(d);
 }
 
-/** A statement: a table on a laptop (see .ledger-table), stacked rows on a phone. */
-export function LedgerTable({ children }: { children: React.ReactNode }) {
+/** A statement: a ruled table on a laptop (see .ledger-table), stacked lines on a phone. `balance` adds the running balance column. */
+export function LedgerTable({ children, balance, caption }: { children: React.ReactNode; balance?: boolean; caption?: string }) {
   return (
     <table className="ledger-table">
+      {caption && <caption className="sr-only">{caption}</caption>}
       <thead>
         <tr>
           <th scope="col">Date</th>
           <th scope="col">Details</th>
-          <th scope="col">Status</th>
           <th scope="col" className="r">
             Amount
           </th>
+          {balance && (
+            <th scope="col" className="r">
+              Balance
+            </th>
+          )}
         </tr>
       </thead>
       <tbody>{children}</tbody>
@@ -50,47 +56,65 @@ export function LedgerRow({
   date,
   title,
   sub,
-  amount,
+  value,
+  sign,
   amountWord,
   status,
   voided,
   incoming,
+  balance,
 }: {
   href?: string;
   date: string;
   title: string;
   sub: string;
-  amount: string;
+  value: number;
+  sign: "+" | "-" | "none";
   amountWord?: string;
-  status: React.ReactNode;
+  status?: React.ReactNode;
   /** The amount never moved: draw it struck through. */
   voided?: boolean;
   /** Money came in: the amount takes the positive colour (the sign and hidden word already say it). */
   incoming?: boolean;
+  /** The balance after this line; the column shows only when given. */
+  balance?: number;
 }) {
   return (
     <tr>
       <td className="c-date cell-date">{date}</td>
       <td className="c-details">
-        {href ? (
-          <Link href={href} prefetch={false} className={`row-link cell-title ${styles.link}`} title={title}>
-            <span className={styles.clamp}>{title}</span>
-          </Link>
-        ) : (
-          <span className={`cell-title ${styles.clamp}`} title={title}>{title}</span>
-        )}
-        <span className="cell-sub mono">{sub}</span>
+        <div className="lead-line">
+          {href ? (
+            <Link href={href} prefetch={false} className={`row-link cell-title ${styles.link}`} title={title}>
+              <span className={styles.clamp}>{title}</span>
+            </Link>
+          ) : (
+            <span className={`cell-title ${styles.clamp}`} title={title}>
+              {title}
+            </span>
+          )}
+          <span className="leader" aria-hidden="true" />
+        </div>
+        <span className="cell-sub">
+          <span className="num">{sub}</span>
+          {status}
+        </span>
       </td>
-      <td className="c-status">{status}</td>
       <td className={`c-amount amount r${voided ? " " + styles.void : incoming ? " in" : ""}`}>
         {amountWord && <span className="sr-only">{amountWord} </span>}
-        {amount}
+        <Money value={value} sign={sign} />
       </td>
+      {balance !== undefined && (
+        <td className="c-balance amount r">
+          <span className="sr-only">Balance after: </span>
+          <Money value={balance} />
+        </td>
+      )}
     </tr>
   );
 }
 
-export default function TransactionRow({ t, me, short }: { t: Transaction; me: string; short?: boolean }) {
+export default function TransactionRow({ t, me, short, balance }: { t: Transaction; me: string; short?: boolean; balance?: number }) {
   const dir = directionOf(t, me);
   return (
     <LedgerRow
@@ -98,11 +122,30 @@ export default function TransactionRow({ t, me, short }: { t: Transaction; me: s
       date={short ? shortDateTime(t.createdAt) : formatDate(t.createdAt)}
       title={t.description?.trim() || (dir === "sent" ? "Money sent" : "Money received")}
       sub={counterparty(t, me)}
-      amount={amountText(t, me)}
+      value={t.amount}
+      sign={dir === "sent" ? "-" : "+"}
       amountWord={dir === "sent" ? "Sent" : "Received"}
       status={<StatusMark info={transactionStatus(t.status)} />}
       voided={t.status === "FAILED" || t.status === "FLAGGED"}
       incoming={dir === "received" && t.status === "COMPLETED"}
+      balance={balance}
+    />
+  );
+}
+
+/** A completed top-up, listed on the statement because it moved the balance. */
+export function TopupRow({ p, short, balance }: { p: Payment; short?: boolean; balance?: number }) {
+  return (
+    <LedgerRow
+      date={short ? shortDateTime(p.createdAt) : formatDate(p.createdAt)}
+      title="Money added"
+      sub="Added to your account"
+      value={p.amount}
+      sign="+"
+      amountWord="Received"
+      status={<StatusMark info={paymentStatus("COMPLETED")} />}
+      incoming
+      balance={balance}
     />
   );
 }
