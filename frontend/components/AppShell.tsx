@@ -61,6 +61,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 Switch account
               </button>
             )}
+            {focus && (
+              <Link href="/account" prefetch={false} className="text-button">
+                Close
+              </Link>
+            )}
             <ThemeToggle />
           </div>
         </div>
