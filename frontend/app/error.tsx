@@ -7,7 +7,7 @@ import StatePage from "@/components/StatePage";
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <StatePage label="Something went wrong" title="This page could not be shown." seed="error" kind="waiting">
-      <p>The fault is on our side. Nothing you did caused it, and no money has moved because of it. Try the page again. If it keeps happening, come back in a little while.</p>
+      <p>The fault is on our side, not yours, and it does not change your balance. Try the page again. If it keeps happening, come back in a little while.</p>
       <div className="actions">
         <button type="button" className="cta" onClick={reset}>
           Try again

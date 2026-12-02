@@ -2028,9 +2028,24 @@ button {
   color: var(--on-deep);
 }
 
+.passbook-copied {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--brass-500);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .passbook-copy:hover {
-    color: var(--brass-100);
+  .passbook-copy:hover,
+  .passbook .passbook-copy:hover {
+    color: var(--on-deep);
+  }
+  .passbook-copy:hover .passbook-number {
+    text-decoration: underline;
+    text-decoration-color: var(--brass-500);
+    text-underline-offset: 5px;
+  }
+  .passbook-copy:hover svg {
+    color: var(--brass-500);
   }
 }
 
@@ -2089,8 +2104,8 @@ button {
 @media (hover: hover) and (pointer: fine) {
   :is(.passbook, .on-deep) .btn:hover:not(:disabled),
   :is(.passbook, .on-deep) .cta:hover:not(:disabled) {
-    background: var(--brass-100);
-    border-color: var(--brass-100);
+    background: color-mix(in oklch, var(--on-deep) 80%, var(--teal-900));
+    border-color: color-mix(in oklch, var(--on-deep) 80%, var(--teal-900));
     color: var(--teal-900);
   }
   :is(.passbook, .on-deep) .cta-quiet:hover:not(:disabled) {

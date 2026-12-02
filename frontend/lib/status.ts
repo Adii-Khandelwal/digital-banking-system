@@ -34,7 +34,7 @@ export const TRANSACTION_STATUS: Record<TransactionStatus, StatusInfo> = {
 
 export const PAYMENT_STATUS: Record<PaymentStatus, StatusInfo> = {
   CREATED: { label: "Not paid", shape: "waiting", tone: "muted", attention: false, live: false, explain: "You started a payment but it was not completed." },
-  PENDING: { label: "Held", shape: "held", tone: "teal", attention: false, live: true, explain: "We are waiting for the payment to be confirmed." },
+  PENDING: { label: "Waiting", shape: "waiting", tone: "teal", attention: false, live: true, explain: "We are waiting for the payment to be confirmed." },
   COMPLETED: { label: "Added", shape: "done", tone: "positive", attention: false, live: false, explain: "The money was added to your account." },
   FAILED: { label: "Failed", shape: "stopped", tone: "alert", attention: true, live: false, explain: "The payment did not go through." },
   REFUNDED: { label: "Refunded", shape: "refunded", tone: "muted", attention: false, live: false, explain: "The payment was refunded." },
