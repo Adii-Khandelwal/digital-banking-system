@@ -19,19 +19,36 @@ import { useSession } from "@/lib/session";
 import { transactionStatus, transactionSteps, type Step } from "@/lib/status";
 import { CHECK_REASONS, CODE_SECONDS, HOLD_SECONDS, headline, nextLine } from "@/lib/transferCopy";
 import type { Account, Transaction } from "@/lib/types";
+import CodeModal from "@/components/CodeModal";
 import { useDemo } from "@/lib/demoMode";
 import { usePoll } from "@/lib/usePoll";
 import s from "./Transaction.module.css";
 
-const DEV_OTP = process.env.NEXT_PUBLIC_DEV_OTP === "true";
+// The code is shown on screen in the demo, and in development builds whose backend exposes it (NEXT_PUBLIC_DEV_OTP).
+const DEV_CODE = process.env.NEXT_PUBLIC_DEV_OTP === "true";
 
 function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => void }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const demo = useDemo();
+  const SHOW_CODE = useDemo() || DEV_CODE;
+  const [otp, setOtp] = useState<string | null>(null);
+  const [showCode, setShowCode] = useState(false);
   const [shake, setShake] = useState(0);
   const errId = useId();
+  useEffect(() => {
+    if (!SHOW_CODE) return;
+    let live = true;
+    void api.devOtp(tx.id).then((c) => {
+      if (live && c) {
+        setOtp(c);
+        setShowCode(true);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [tx.id, SHOW_CODE]);
   const complete = isCompleteOtp(code);
   const money = formatMoney(tx.amount);
 
@@ -82,21 +99,24 @@ function Verify({ tx, onDone }: { tx: Transaction; onDone: (t: Transaction) => v
           <button type="submit" className="cta btn-block" disabled={busy || !complete}>
             {busy ? "Checking…" : `Confirm and send ${money}`}
           </button>
-          {(DEV_OTP || demo) && (
+          {SHOW_CODE && (
             <button
               type="button"
               className="text-button"
               onClick={async () => {
-                const otp = await api.devOtp(tx.id);
-                if (otp) setCode(otp);
-                else setError("No development code is available for this transfer.");
+                const c = otp ?? (await api.devOtp(tx.id));
+                if (c) {
+                  setOtp(c);
+                  setShowCode(true);
+                } else setError("We could not find a code for this transfer.");
               }}
             >
-              {demo ? "Fill the code for me" : "Fill the code (development only)"}
+              Show my code
             </button>
           )}
         </div>
       </form>
+      {showCode && otp && <CodeModal code={otp} onClose={() => setShowCode(false)} />}
     </section>
   );
 }

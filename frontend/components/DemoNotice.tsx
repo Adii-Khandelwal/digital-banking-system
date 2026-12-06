@@ -1,30 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { demoBank, SAMPLE_ACCOUNTS } from "@/lib/demoBank";
-import { DEMO } from "@/lib/demoMode";
+import { useDemoActions } from "@/components/DemoBar";
+import { SAMPLE_ACCOUNTS } from "@/lib/demoBank";
+import { DEMO_FORCED } from "@/lib/demoMode";
 import { groupAccount } from "@/lib/money";
 
-/** Clears everything the preview saved on this device, including the remembered account, and goes to the start. */
-export function startOver() {
-  demoBank.reset();
-  try {
-    localStorage.removeItem("passbook:demo:account");
-  } catch {}
-  window.location.assign("/");
-}
-
-/** The start page says plainly why this version runs in the browser. Renders nothing when a real bank is connected. */
+/** The start page says plainly what the demo is. CSS shows it only while the demo is on (see DemoBar). */
 export default function DemoNotice() {
-  if (!DEMO) return null;
+  const { startOver } = useDemoActions();
   return (
     <section className="notice info demo-notice" aria-labelledby="demo-h">
       <p className="notice-label" id="demo-h">
-        Live preview
+        Demo mode
       </p>
       <p>
-        The full bank behind Passbook is not online for this preview, so this version runs inside your browser and keeps everything on this device. Open an account and try all of it: send money, get asked for a code, add money. Nothing is sent
-        anywhere.
+        {DEMO_FORCED ? "The full bank behind Passbook is not online for this preview, so this version runs inside your browser." : "You are in demo mode, so everything runs inside your browser."} Open an account and try all of it: send money, get asked for
+        a code, add money. Nothing is saved: close this tab and everything is gone.
       </p>
       <p>
         Two accounts are ready to receive money:{" "}
@@ -34,7 +26,7 @@ export default function DemoNotice() {
             {a.accountHolderName}, <span className="num">{groupAccount(a.accountNumber)}</span>
           </span>
         ))}
-        . To see a code requested, send more than nine tenths of your balance in one go.
+        . To get asked for a code, send more than nine tenths of your balance in one go. The code appears on screen, with a button to copy it.
       </p>
       <p className="demo-actions">
         <button type="button" className="text-button" onClick={startOver}>
