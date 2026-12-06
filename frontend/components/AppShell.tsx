@@ -89,6 +89,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/status" prefetch={false} className="not-demo-only">
               Is everything working?
             </Link>
+            <Link href="/features" prefetch={false}>
+              What it can do
+            </Link>
             <Link href="/terms" prefetch={false}>
               Terms
             </Link>
