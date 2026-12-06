@@ -8,8 +8,36 @@
   color: var(--ink);
 }
 
+/* Opens the way sys101's popovers do: opacity and a 0.97 scale, --dur-fast, no exit (it is a reaction to a click). */
+.dialog[open] {
+  animation: code-in var(--dur-fast) var(--ease-out);
+}
+
 .dialog::backdrop {
   background: color-mix(in oklch, var(--ink) 55%, transparent);
+}
+
+.dialog[open]::backdrop {
+  animation: code-fade var(--dur-fast) var(--ease-out);
+}
+
+@keyframes code-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes code-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation-name: code-fade;
+  }
 }
 
 .title {

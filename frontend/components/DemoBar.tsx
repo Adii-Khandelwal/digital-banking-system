@@ -49,14 +49,16 @@ export default function DemoBar() {
           <span className="demo-knob" />
         </span>
       </button>
-      <strong className="demo-tag">
-        <span className="on-only">Demo mode on</span>
-        <span className="off-only">Demo mode</span>
-      </strong>
-      <span className="demo-text">
-        <span className="on-only">{DEMO_FORCED ? "The full bank is not online, so this runs in your browser. Nothing is saved." : "A practice run inside your browser. Nothing is saved: closing this tab clears it."}</span>
-        <span className="off-only">Try everything with no account and nothing saved.</span>
-      </span>
+      <div className="demo-words">
+        <strong className="demo-tag">
+          <span className="on-only">Demo mode on</span>
+          <span className="off-only">Demo mode</span>
+        </strong>
+        <span className="demo-text">
+          <span className="on-only">{DEMO_FORCED ? "The full bank is not online, so this runs in your browser. Nothing is saved." : "A practice run inside your browser. Nothing is saved: closing this tab clears it."}</span>
+          <span className="off-only">Try everything with no account and nothing saved.</span>
+        </span>
+      </div>
       <button type="button" className="text-button on-only" onClick={startOver}>
         Start over
       </button>
